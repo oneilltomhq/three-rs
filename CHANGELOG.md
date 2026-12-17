@@ -28,6 +28,10 @@ have their own sections after the release they ship with. The format follows [Ke
 
 ### Changed
 
+- **A README with a quick start** (#384): one command that renders the
+  galaxy example to a PNG with no three.js checkout, the frame it writes,
+  and a row of clips from other examples.
+
 - **One `Renderer::render`, whatever holds the camera** (#356): `render`
   takes `&Scene` and any `IntoSceneCamera` — `&mut camera` as before, or
   `&camera` for the `Rc<RefCell<_>>` a page gave to `pass( scene, camera )`.
