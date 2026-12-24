@@ -45,6 +45,10 @@ have their own sections after the release they ship with. The format follows [Ke
 
 ### Fixed
 
+- **Basic environment reflections** (#328) use the geometry normal adjusted
+  for the material's side. Normal and bump maps, `normal_node` and
+  `flat_shading` have no effect on the reflection.
+
 - **`steady_frame_builds_nothing` overflowed its stack in a debug build**
   (#344): the e2e test's 115 `rung!` expansions shared one stack frame, and
   a debug build keeps every expansion's `App` and strip in its own slot, so

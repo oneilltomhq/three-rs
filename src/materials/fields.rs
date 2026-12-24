@@ -572,19 +572,13 @@ impl MaterialKind {
             MaterialKind::Basic => KindTable {
                 flow: Flow::Unlit,
                 // `MeshBasicNodeMaterial.setupEnvironment()`'s
-                // `BasicEnvironmentNode`, blended by `reflectivity`. Its
-                // reflect vector reads the material normal, so `NORMAL` is in
-                // too, though only with an `env_map` set. Three's
-                // `MeshBasicNodeMaterial.setupNormal()` returns the geometry
-                // normal ("not affected by normal and bump maps"), so there
-                // the normal and bump maps and `normalNode` would not count.
+                // `BasicEnvironmentNode` reflects about the geometry normal.
                 reads: &[
                     DIFFUSE,
                     AO,
                     UNLIT_EMISSIVE,
                     BACKDROP,
                     &[EnvMap, Reflectivity],
-                    NORMAL,
                 ],
                 loud: &[PmremEnv],
                 draw: &[],
@@ -836,12 +830,10 @@ mod tests {
         }
     }
 
-    /// The fields that have to be set for `field` to mean anything on
-    /// `kind`: a scale with its map, a clearcoat layer's map with the layer
-    /// on. Basic reads the material normal only along the env map's reflect
-    /// vector, so its normal fields need the env map too.
-    fn requires(kind: MaterialKind, field: Field) -> Vec<Field> {
-        let mut fields = match field {
+    /// The fields that have to be set for `field` to mean anything:
+    /// a scale with its map, a clearcoat layer's map with the layer on.
+    fn requires(field: Field) -> Vec<Field> {
+        match field {
             Reflectivity => vec![EnvMap],
             AoMapIntensity => vec![AoMap],
             LightMapIntensity => vec![LightMap],
@@ -861,16 +853,7 @@ mod tests {
             }
             BackdropAlphaNode => vec![BackdropNode],
             _ => Vec::new(),
-        };
-        if kind == MaterialKind::Basic
-            && matches!(
-                field,
-                FlatShading | NormalNode | NormalMap | NormalScale | BumpMap | BumpScale
-            )
-        {
-            fields.push(EnvMap);
         }
-        fields
     }
 
     fn set(m: &mut MeshBasicNodeMaterial, field: Field, t: &Markers) {
@@ -1063,13 +1046,43 @@ mod tests {
         }
     }
 
+    /// `tools/dump-webgpu.mjs basic_env_normal --html tools/dump-pages/basic_env_normal.html`
+    /// at 5f610f5: even with a normal map, Basic reflects about the
+    /// side-adjusted geometry normal (#328).
+    #[test]
+    fn basic_env_map_uses_the_geometry_normal() {
+        let t = Markers::new();
+        let kind = MaterialKind::Basic;
+        let mut basic = material(kind);
+        basic.side = crate::materials::Side::Double;
+        set(&mut basic, EnvMap, &t);
+        let plain = build(&basic, kind);
+        assert!(plain.fragment_wgsl.contains(
+            "normalView = ( normalViewGeometry * vec3<f32>( ( ( f32( isFront ) * 2.0 ) - 1.0 ) ) );"
+        ));
+        assert!(plain
+            .fragment_wgsl
+            .contains("reflect( ( - positionViewDirection ), normalView )"));
+
+        for &field in super::NORMAL {
+            let mut with = basic.clone();
+            for dep in requires(field) {
+                set(&mut with, dep, &t);
+            }
+            set(&mut with, field, &t);
+            let program = build(&with, kind);
+            assert_eq!(program.vertex_wgsl, plain.vertex_wgsl, "{field:?}");
+            assert_eq!(program.fragment_wgsl, plain.fragment_wgsl, "{field:?}");
+        }
+    }
+
     /// The fields `kind` shows, each set alone over what it requires.
     fn shown_one_at_a_time(kind: MaterialKind, t: &Markers) -> BTreeSet<Field> {
         Field::ALL
             .into_iter()
             .filter(|&field| {
                 let mut base = material(kind);
-                for dep in requires(kind, field) {
+                for dep in requires(field) {
                     set(&mut base, dep, t);
                 }
                 let mut with = base.clone();
