@@ -2610,9 +2610,10 @@ loads rather than clears. Three things fall out of that:
 * **Bind groups may be built before the copy.** A bind group references the
   texture object, not its contents; building every draw up front and copying in
   between is correct, and it keeps one `Draw` list for both passes.
-* **No double pass.** `needsDoublePass()` is `hasTransmission && side ===
-  DoubleSide && forceSinglePass === false`. The lamp's glass is single-sided,
-  so `transparentDoublePass` is empty and the port does not implement it.
+* **No double pass for the lamp.** `needsDoublePass()` is `hasTransmission &&
+  side === DoubleSide && forceSinglePass === false`. The lamp's glass is
+  single-sided, so `transparentDoublePass` is empty for it. Double-sided
+  transmissive materials are split as in §96.3.
 
 `Renderer::opaque_frame_texture()` mirrors `viewportOpaqueMipTexture()`: a
 `FramebufferTexture` with `generateMipmaps: true` and
@@ -9690,12 +9691,13 @@ at the index of the first item that reads it. Copying the same texture twice
 in one pass is what `NodeFrame` prevents. Most pages are unchanged: a
 front-only transmissive scene still makes one copy, at the same draw.
 
-What the port still does not do is `RenderList.transparentDoublePass`. Three
-splits every transmissive `DoubleSide` material, `transparent` or not, and draws
-*all* back faces before *any* front face. The port splits only transparent
-ones (`_renderObjectDirect()`'s rule), per object, in list order. A single
-object draws in the same order either way. Two transmissive spheres, or an
-opaque `DoubleSide` glass, would not. No graded page has either.
+`RenderList.transparentDoublePass` selects transmissive `DoubleSide` items
+unless `force_single_pass` is set. This includes glass with `transparent`
+set to false. The renderer draws their back faces in transparent sort order,
+then draws the full transparent list with those items front-sided. For two
+overlapping glass spheres the front-side copy therefore includes *both*
+backs. Ordinary transparent `DoubleSide` items still draw back then front,
+per object, at their place in the list (§27.5).
 
 ### 96.4 The copies' nearest mag filter
 
@@ -9737,5 +9739,5 @@ The flip is static in both: the back half writes
 
 It is still a scene with no lights. No graded example calls
 `PhysicalLightingModel.direct()` on a transmissive material, so transmission
-under a light is untested. So are dispersion and the multi-object
-`transparentDoublePass` order (§96.3).
+under a light is untested. So is dispersion. The multi-object
+`transparentDoublePass` order (§96.3) has no graded page.

@@ -53,6 +53,11 @@ have their own sections after the release they ship with. The format follows [Ke
   `cargo test --workspace --no-fail-fast` passes without the release-mode
   second run of the e2e target that `docs/RELEASING.md` carried since #339.
 
+- **Double-sided glass** (#329) draws all its back faces before the
+  transparent list, even when `transparent` is false. Each front face can
+  refract the backs of overlapping objects. `force_single_pass` keeps a
+  single draw.
+
 ## three-rs-controls 0.3.0 - 2026-10-09
 
 Breaking: the ground's knob is a signed curvature `k` instead of a radius,

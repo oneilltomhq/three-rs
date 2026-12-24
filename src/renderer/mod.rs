@@ -425,8 +425,8 @@ const VARIANT_SHADOW: u64 = 1;
 /// `MaterialKey::variant` for `QuadMesh.render()`'s copy with the full-screen
 /// `vertexNode`.
 const VARIANT_QUAD: u64 = 2;
-/// `MaterialKey::variant` for the two halves of `_renderObjectDirect()`'s
-/// transparent `DoubleSide` split — the same material drawn `BackSide` and
+/// `MaterialKey::variant` for the `DoubleSide` draws in `_renderTransparents()`
+/// and `renderObject()` — the same material drawn `BackSide` and
 /// then `FrontSide`, which are two programs because the side reaches
 /// `faceDirection` and so the normal.
 const VARIANT_BACK_SIDE: u64 = 4;
@@ -437,6 +437,31 @@ const VARIANT_FRONT_SIDE: u64 = 5;
 /// `MaterialKey::variant` (hashed with the function's own variant and the
 /// draw's) for a material a [`RenderObjectFunction`] derived.
 const VARIANT_RENDER_OBJECT_FUNCTION: u64 = 7;
+
+/// The `material.side` one draw of `Renderer::render_scene` is made with.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum DrawSide {
+    /// The material's own `side`.
+    Own,
+    /// `BackSide`: `_renderTransparents()`'s back pass, or the first half of
+    /// `renderObject()`'s split of a transparent `DoubleSide` material.
+    Back,
+    /// The front pass of `_renderTransparents()`, with its own hooks.
+    Front,
+    /// The second draw of one `renderObject()` call, sharing the back draw's hooks.
+    SplitFront,
+}
+
+impl DrawSide {
+    /// The side the draw sets on its material, `None` to keep the material's.
+    fn forced(self) -> Option<Side> {
+        match self {
+            Self::Own => None,
+            Self::Back => Some(Side::Back),
+            Self::Front | Self::SplitFront => Some(Side::Front),
+        }
+    }
+}
 
 /// How [`Renderer::render`] holds its camera: a mutable borrow the caller
 /// lends for the call, or a `RefCell` the caller shares with a pass, which
@@ -2210,8 +2235,8 @@ impl Renderer {
         // *copy* into it happens mid-pass, in `draw()`.
         //
         // `viewportBackSideTexture` is the same again for the materials drawn
-        // with `side === BackSide`: those set so, and the back halves of the
-        // transparent `DoubleSide` split below.
+        // with `side === BackSide`: those set so, and the back faces of the
+        // transmissive `DoubleSide` materials drawn below.
         let (mut transmits, mut transmits_back) = (false, false);
         for item in render_list.items() {
             let object = item.node.borrow();
@@ -2220,10 +2245,7 @@ impl Renderer {
             };
             if material.transmission > 0.0 {
                 transmits = true;
-                transmits_back |= material.side == Side::Back
-                    || (material.transparent
-                        && material.side == Side::Double
-                        && !material.force_single_pass);
+                transmits_back |= material.side == Side::Back || material.needs_double_pass();
             }
         }
         let (width, height) = self.drawing_buffer_size();
@@ -2234,41 +2256,53 @@ impl Renderer {
             texture: self.opaque_frame_texture(true, width, height),
         });
 
-        // `Renderer._renderScene()`'s two gated calls, plus
-        // `_renderObjectDirect()`'s split of a transparent `DoubleSide`
-        // material into a `BackSide` draw (pass id `'backSide'`) and a
-        // `FrontSide` one, per object and in list order. Note this is *not*
-        // `RenderList.transparentDoublePass`, which needs `transmission > 0`
-        // and draws the whole back-side list before the whole front-side one.
-        let mut draws: Vec<(&RenderItem, Option<Side>)> = Vec::new();
+        // `Renderer._renderScene()`'s two gated calls. The transparent one is
+        // `_renderTransparents()`: the back faces of every
+        // `RenderList.transparentDoublePass` item, then the whole list (see
+        // `RenderList::transparent_calls`). Within each call,
+        // `renderObject()` splits a transparent `DoubleSide` material into a
+        // `BackSide` draw (pass id `'backSide'`) and a `FrontSide` one, per
+        // object and in list order.
+        let mut draws: Vec<(&RenderItem, DrawSide)> = Vec::new();
         if self.opaque {
-            draws.extend(render_list.opaque.iter().map(|item| (item, None)));
+            draws.extend(render_list.opaque.iter().map(|item| (item, DrawSide::Own)));
         }
         if self.transparent {
-            for item in &render_list.transparent {
+            for (item, source_side) in render_list.transparent_calls() {
                 let object = item.node.borrow();
-                let material = match &self.outline_selection {
+                // `_renderTransparents()` sets the side on the item's own
+                // material, which an override replaces whole.
+                let (material, forced) = match &self.outline_selection {
                     Some(selection) => match selection.material_for(&object) {
-                        Some(material) => material,
+                        Some(material) => (material, None),
                         None => continue,
                     },
-                    None => scene
-                        .override_material
-                        .as_ref()
-                        .or(item.material(&object))
-                        .unwrap_or(&self.default_material),
+                    None => match &scene.override_material {
+                        Some(material) => (material, None),
+                        None => (
+                            item.material(&object).unwrap_or(&self.default_material),
+                            source_side,
+                        ),
+                    },
                 };
                 // `material.transparent === true && material.side ===
-                // DoubleSide && material.forceSinglePass === false`.
-                let split = material.transparent
+                // DoubleSide && material.forceSinglePass === false`; a forced
+                // side is never `DoubleSide`.
+                let split = forced.is_none()
+                    && material.transparent
                     && material.side == Side::Double
                     && !material.force_single_pass;
                 drop(object);
                 if split {
-                    draws.push((item, Some(Side::Back)));
-                    draws.push((item, Some(Side::Front)));
+                    draws.push((item, DrawSide::Back));
+                    draws.push((item, DrawSide::SplitFront));
                 } else {
-                    draws.push((item, None));
+                    let side = match forced {
+                        None => DrawSide::Own,
+                        Some(Side::Back) => DrawSide::Back,
+                        Some(_) => DrawSide::Front,
+                    };
+                    draws.push((item, side));
                 }
             }
         }
@@ -2290,12 +2324,14 @@ impl Renderer {
 
         // `object.onBeforeRender( ... )`, which `renderObject()` calls once
         // per item that the render-object function passes on — before the
-        // `DoubleSide` split, so once for both halves. The port records the
+        // `DoubleSide` split, so once for both halves, but once in each of
+        // `_renderTransparents()`' back and front passes. The port records the
         // whole pass after this, so every item's hook runs before any draw.
         let hooked = self.hooked_items(&draws);
         self.call_object_hooks(&hooked, scene, camera, false);
 
-        for (item, side) in draws {
+        for (item, draw_side) in draws {
+            let side = draw_side.forced();
             let object = item.node.borrow();
             // `renderItem.geometry` / `renderItem.material` — a `Mesh`, an
             // `InstancedMesh` or a `Line`, all of which `_projectObject()`
@@ -2408,7 +2444,8 @@ impl Renderer {
             };
 
             // `material.side = BackSide` / `= FrontSide` around each of the
-            // two `_handleObjectFunction()` calls, restored to `DoubleSide`
+            // two `_handleObjectFunction()` calls, or around
+            // `_renderTransparents()`' two passes, restored to `DoubleSide`
             // after. The port clones instead of mutating, so the two halves
             // need their own cache keys — but the key is taken from the
             // *original* material, because `MaterialId::clone()` mints a fresh
@@ -2726,17 +2763,15 @@ impl Renderer {
     }
 
     /// The items of this pass whose object has an `on_before_render` or
-    /// `on_after_render`, once each (a split `DoubleSide` item is two draws
-    /// but one `renderObject()` call), with the group the draw uses. Skips
+    /// `on_after_render`, once per `renderObject()` call (a split
+    /// `DoubleSide` item is two draws but one call; a `transparentDoublePass`
+    /// item is called in both passes), with the group the draw uses. Skips
     /// what the outline pass's render-object function does not draw.
     #[inline(never)]
-    fn hooked_items(
-        &self,
-        draws: &[(&RenderItem, Option<Side>)],
-    ) -> Vec<(ObjectRef, Option<Group>)> {
+    fn hooked_items(&self, draws: &[(&RenderItem, DrawSide)]) -> Vec<(ObjectRef, Option<Group>)> {
         let mut hooked = Vec::new();
         for (item, side) in draws {
-            if *side == Some(Side::Front) {
+            if *side == DrawSide::SplitFront {
                 continue;
             }
             let object = item.node.borrow();

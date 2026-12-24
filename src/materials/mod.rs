@@ -677,9 +677,9 @@ pub struct MeshBasicNodeMaterial {
     /// `Material.transparent` — which of the render list's two arrays the object
     /// goes into, and so whether it is sorted front-to-back or back-to-front.
     pub transparent: bool,
-    /// `Material.forceSinglePass` — a transparent `DoubleSide` material is
-    /// drawn once, both faces together, instead of as three's back-then-front
-    /// pair.
+    /// `Material.forceSinglePass` — a transparent or transmissive `DoubleSide`
+    /// material is drawn once, both faces together, instead of as three's
+    /// back-then-front pair.
     pub force_single_pass: bool,
     /// `Material.wireframe` — only `MeshBasicMaterial` and its kin expose it.
     /// It reaches no shader: `WebGPUUtils.getPrimitiveTopology()` turns a
@@ -1044,6 +1044,14 @@ impl MeshBasicNodeMaterial {
     /// has to be drawn after it.
     pub(crate) fn in_transparent_list(&self) -> bool {
         self.transparent || self.transmission > 0.0 || self.backdrop_node.is_some()
+    }
+
+    /// `RenderList`'s `needsDoublePass( material )`: `transmission > 0 &&
+    /// side === DoubleSide && forceSinglePass === false`, whatever
+    /// `transparent` says. Such a material's back faces are drawn, with every
+    /// other such material's, before any transparent front face.
+    pub(crate) fn needs_double_pass(&self) -> bool {
+        self.transmission > 0.0 && self.side == Side::Double && !self.force_single_pass
     }
 
     /// `NodeBuilder.isOpaque()` — `transparent === false && blending ===
