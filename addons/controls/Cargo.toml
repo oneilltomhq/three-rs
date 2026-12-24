@@ -25,7 +25,7 @@ three-rs = { path = "../..", version = "0.3.0" }
 # addon using another addon, never the other way round.
 sdf-text = { path = "../../sdf-text", version = "0.3.0" }
 # The heli demo only.
-wgpu = { version = "30.0.1", default-features = false, features = ["std", "vulkan", "wgsl"] }
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "wgsl"] }
 winit = "0.30.8"
 
 [[bin]]
