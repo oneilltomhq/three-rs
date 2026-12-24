@@ -6,6 +6,12 @@ have their own sections after the release they ship with. The format follows [Ke
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+Ships with `sdf-text` 0.4.0 and `three-rs-controls` 0.4.0; their sections
+follow this one. Breaking: `Renderer::render`'s signature and the suffix of
+duplicate glTF node names, both under *Changed*. Still on wgpu 30.
+
 ### Added
 
 - **Metal on Apple targets.** `renderer::BACKENDS` is `METAL` on macOS and
@@ -26,6 +32,46 @@ have their own sections after the release they ship with. The format follows [Ke
   at the caller's uv (`texture()` fixes its uv when the tap is made; #352 is
   the general fix).
 
+- **Edge and wireframe geometry, and `webgpu_lines_fat_wireframe`** (#380):
+  `edges_geometry( geometry, threshold_angle )`, `wireframe_geometry`,
+  `box_line_geometry`, `compute_line_distances` on a line, and the wide-line
+  `WireframeGeometry2` and `Wireframe` with `LineSegmentsGeometry`'s
+  `from_edges_geometry`, `from_wireframe_geometry`, `from_mesh`, `from_line`
+  and `from_line_segments`. Segment order and Float32 line distances are
+  compared against three.js live (`tests/geometries_edges.rs`). The page,
+  with its inset camera, has an e2e test and a steady-frame rung; it scored
+  58 of 100000 on an Apple M4.
+
+- **`webgpu_sandbox`, `webgpu_parallax_uv` and `webgpu_tonemapping`** (#377)
+  have e2e tests against three's screenshots (51, 4 and 2 of 100000 on an
+  Apple M4). `parallax_uv_with_normal` is the helper the parallax page needed:
+  the UV offset computed from the mapped view normal the material uses. These
+  three and `webgpu_lines_fat_wireframe` also pass on the reference machine
+  (Iris Xe, Vulkan), but are not yet in the README's graded table, the
+  gallery or the browser build, so the headline count stays at 100.
+
+- **Bézier keyframe tracks** (#372): `InterpolationMode::Bezier`,
+  `BezierHandles` and `bezier_interpolant`, played through the mixer from a clip's imported
+  handles to the bound property, each component with its own time and value
+  handles. `cargo run --example bezier_clip` is the small example.
+
+- **`to_varying_with_interpolation`** (#374): a varying's WGSL interpolation
+  and sampling attributes are written on the vertex output and on the
+  fragment input alike, and are part of the varying's cache key.
+
+- **`compute_dispatch( count, workgroup_size, max_per_dimension )`** (#376):
+  a compute grid with more workgroups than the device allows in one dimension
+  spills into a second row instead of failing, with the index arithmetic kept
+  in `u32`; a direct grid that would wrap is rejected before submission.
+
+- **`is_power_of_two_number`** (#370), the `f64` form of `is_power_of_two`
+  over the range `MathUtils.js` accepts.
+
+- **The viewer** checks a scene's assets before it opens a window, skips
+  scenes whose assets are missing when cycling, and saves the requested frame
+  before it collects timings (#373). `try_write_png` and `try_three_js_dir`
+  are the fallible forms it uses.
+
 ### Changed
 
 - **Duplicate glTF node names** (#375) now start at `_1` to match three.js.
@@ -45,6 +91,23 @@ have their own sections after the release they ship with. The format follows [Ke
 
 ### Fixed
 
+- **glTF morph targets on unnamed meshes** (#375): an animation could update
+  a track without updating the mesh that is drawn. Unnamed mesh nodes get
+  stable binding names, and the mixer's influences are the render
+  primitive's; all 52 facecap weights match three.js at six sample times.
+
+- **`clamp` and signed zero, `is_power_of_two( i32::MIN )`** (#370): `clamp`
+  compares signed zeros in the order `Math.min` and `Math.max` do, and
+  `is_power_of_two` rejects non-positive values before subtracting, where
+  `i32::MIN` overflowed in a debug build.
+
+- **`webgpu_lights_phong`'s lights moved at twice three's speed** (#382): the
+  page halves the elapsed seconds before it moves the four lights.
+
+- **RUSTSEC-2026-0344** (#357): `ruzstd` is 0.9.1, and `basisu` is built
+  without its own copy; the KTX2 loader inflates zstd-supercompressed Basis
+  levels itself before handing the file over.
+
 - **`steady_frame_builds_nothing` overflowed its stack in a debug build**
   (#344): the e2e test's 115 `rung!` expansions shared one stack frame, and
   a debug build keeps every expansion's `App` and strip in its own slot, so
@@ -53,11 +116,17 @@ have their own sections after the release they ship with. The format follows [Ke
   `cargo test --workspace --no-fail-fast` passes without the release-mode
   second run of the e2e target that `docs/RELEASING.md` carried since #339.
 
-## three-rs-controls 0.3.0 - 2026-10-09
+## sdf-text 0.4.0 - 2026-12-24
+
+Breaking only in what it depends on: it moves to `three-rs` 0.4. No API of
+its own changed.
+
+## three-rs-controls 0.4.0 - 2026-12-24
 
 Breaking: the ground's knob is a signed curvature `k` instead of a radius,
-and the sphere can now close round the camera. Ships on its own, against
-`three-rs` 0.3.
+and the sphere can now close round the camera. It also moves to `three-rs`
+0.4 and `sdf-text` 0.4. (This was merged as 0.3.0, a version that was never
+published; 0.2.0 is the release before this one.)
 
 - **`Ground` takes a curvature.** `Ground::new(k)` with `k = 0` the plane
   exactly, `k > 0` a planet of radius `1 / k` (what 0.2 had), and `k < 0` a
@@ -1182,7 +1251,8 @@ _Ships alongside the 0.1.1 fix, both already on `main` before this tag._
   the `WebGPURenderer` port on wgpu with a TSL-generated node system, the
   core materials, lights and shadow maps, and the first graded examples.
 
-[Unreleased]: https://github.com/oneilltomhq/three-rs/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/oneilltomhq/three-rs/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/oneilltomhq/three-rs/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/oneilltomhq/three-rs/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/oneilltomhq/three-rs/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/oneilltomhq/three-rs/compare/v0.1.1...v0.1.2

@@ -1578,7 +1578,7 @@ dependencies = [
 
 [[package]]
 name = "sdf-text"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bytemuck",
  "d3-hierarchy",
@@ -1804,7 +1804,7 @@ dependencies = [
 
 [[package]]
 name = "three-rs"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "basisu",
  "bytemuck",
@@ -1826,7 +1826,7 @@ dependencies = [
 
 [[package]]
 name = "three-rs-controls"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "sdf-text",
  "three-rs",
