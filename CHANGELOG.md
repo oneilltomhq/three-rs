@@ -14,6 +14,12 @@ duplicate glTF node names, both under *Changed*. Still on wgpu 30.
 
 ### Added
 
+- **Per-pass MSAA** (#327). `PassOptions.samples` inherits the renderer's
+  count by default. Set `Some(4)` for 4× MSAA or `Some(0)` to disable it.
+  The AO example accepts `--ssao` for full-resolution SSAO with 4× MSAA
+  on the scene pass and `--ao-only` for a grayscale occlusion image.
+  The SSAA accumulator stays single-sampled on antialiased renderers.
+
 - **Metal on Apple targets.** `renderer::BACKENDS` is `METAL` on macOS and
   iOS, where there is no Vulkan driver to pick, and wgpu's `metal` feature is
   enabled for those targets only; every other target builds exactly as before.
