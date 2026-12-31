@@ -1,5 +1,5 @@
-//! `MtlLoader`, `StlLoader`, `XyzLoader` and `GcodeLoader` against three.js'
-//! own classes.
+//! `MtlLoader`, `StlLoader`, `XyzLoader`, `GcodeLoader`, `PcdLoader` and
+//! `VtkLoader` against three.js' own classes.
 //!
 //! No GPU: `parse()` is CPU work. `tests/text_loaders/oracle.json` is written
 //! by `tests/text_loaders/gen.mjs`, which runs three's loaders under node over
@@ -13,10 +13,10 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use serde_json::{json, Value};
-use three_rs::core::BufferGeometry;
+use three_rs::core::{BufferGeometry, TypedArray};
 use three_rs::loaders::{
-    GcodeLoader, Loader, LoaderSettings, LoadingManager, MtlLoader, MtlMaterialOptions, Stl,
-    StlLoader, XyzLoader,
+    GcodeLoader, Loader, LoaderSettings, LoadingManager, MtlLoader, MtlMaterialOptions, PcdLoader,
+    Stl, StlLoader, VtkLoader, XyzLoader,
 };
 use three_rs::materials::{MeshBasicNodeMaterial, Side};
 use three_rs::math::ColorSpace;
@@ -47,6 +47,17 @@ fn text(case: &Value) -> &str {
     case["text"].as_str().unwrap()
 }
 
+/// A synthetic input, which the oracle holds as text or as hex.
+fn input(case: &Value) -> Vec<u8> {
+    let Some(hex) = case["hex"].as_str() else {
+        return text(case).as_bytes().to_vec();
+    };
+    (0..hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+        .collect()
+}
+
 // FNV-1a 64 over bytes, as `gen.mjs` computes it.
 fn fnv1a64(bytes: &[u8]) -> String {
     let hash = bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |h, &b| {
@@ -59,7 +70,11 @@ fn check_geometry(case: &str, geometry: &BufferGeometry, want: &Value) {
     let attributes: serde_json::Map<String, Value> = geometry
         .attributes()
         .map(|(name, attribute)| {
-            let words: Vec<u32> = attribute.array().iter().map(|v| v.to_bits()).collect();
+            // An integer attribute's words are its own.
+            let words: Vec<u32> = match &*attribute.data() {
+                TypedArray::I32(values) => values.iter().map(|&v| v as u32).collect(),
+                _ => attribute.array().iter().map(|v| v.to_bits()).collect(),
+            };
             let bytes: Vec<u8> = words.iter().flat_map(|word| word.to_le_bytes()).collect();
             let head = &words[..words.len().min(12)];
             let value = json!({
@@ -155,13 +170,7 @@ fn stl_matches_three() {
         check_stl(name, &StlLoader::new().load(model(name)).unwrap(), want);
     }
     for (name, want) in cases(&oracle, "synthetic") {
-        let bytes = match want["hex"].as_str() {
-            Some(hex) => (0..hex.len())
-                .step_by(2)
-                .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
-                .collect(),
-            None => text(want).as_bytes().to_vec(),
-        };
+        let bytes = input(want);
         check_stl(name, &StlLoader::new().parse(&bytes).unwrap(), want);
     }
 }
@@ -181,6 +190,96 @@ fn a_truncated_stl_is_an_error() {
         let error = StlLoader::new().parse(bytes).unwrap_err();
         assert!(matches!(error, Error::Parse { .. }), "{error}");
         assert!(error.to_string().starts_with("THREE.STLLoader: "));
+    }
+}
+
+fn check_pcd(case: &str, points: &ObjectRef, want: &Value) {
+    let points = points.borrow();
+    let Payload::Points(points) = &points.payload else {
+        panic!("{case}: not points");
+    };
+    check_geometry(case, &points.geometry, want);
+    let material = points.material.as_ref().unwrap();
+    let material = json!({
+        "size": material.size,
+        "sizeAttenuation": material.size_attenuation,
+        "vertexColors": material.vertex_colors,
+    });
+    assert_eq!(material, want["material"], "{case}: material");
+}
+
+#[test]
+fn pcd_matches_three() {
+    let oracle = oracle("pcd");
+    let mut loader = PcdLoader::new();
+    for (name, want) in cases(&oracle, "files") {
+        check_pcd(name, &loader.load(model(name)).unwrap(), want);
+    }
+    for (name, want) in cases(&oracle, "synthetic") {
+        loader.little_endian = want["littleEndian"].as_bool().unwrap();
+        check_pcd(name, &loader.parse(&input(want)).unwrap(), want);
+    }
+}
+
+#[test]
+fn a_damaged_pcd_is_an_error() {
+    let pcl_logo = std::fs::read(model("pcd/binary_compressed/pcl_logo.pcd")).unwrap();
+    let header = |points: &str, data: &str| {
+        format!("VERSION .7\nFIELDS x y z\nSIZE 4 4 4\nTYPE F F F\nPOINTS {points}\nDATA {data}\n")
+    };
+    for bytes in [
+        &b""[..],
+        b"VERSION .7\nFIELDS x y z\n",
+        &pcl_logo[..pcl_logo.len() / 2],
+        header("99999999999999999999", "binary").as_bytes(),
+        header("1", "binary_compressed").as_bytes(),
+    ] {
+        let error = PcdLoader::new().parse(bytes).unwrap_err();
+        assert!(error.to_string().starts_with("THREE.PCDLoader: "));
+    }
+}
+
+#[test]
+fn vtk_matches_three() {
+    let oracle = oracle("vtk");
+    for (name, want) in cases(&oracle, "synthetic") {
+        let geometry = VtkLoader::new()
+            .parse(&input(want))
+            .unwrap_or_else(|error| panic!("{name}: {error}"));
+        check_geometry(name, &geometry, want);
+        let index = geometry.index.as_ref();
+        let index = index.map(|index| {
+            (0..index.count())
+                .map(|i| index.get_x(i))
+                .collect::<Vec<_>>()
+        });
+        assert_eq!(json!(index), want["index"], "{name}: index");
+    }
+}
+
+#[test]
+fn a_damaged_vtk_is_an_error() {
+    let oracle = oracle("vtk");
+    let case = |name: &str| input(&oracle["synthetic"][name]);
+    let edited = |name: &str, from: &str, to: &str| {
+        let text = String::from_utf8(case(name)).unwrap();
+        assert!(text.contains(from), "{name}: {from}");
+        text.replace(from, to).into_bytes()
+    };
+    let binary = case("binary_polygons");
+    for bytes in [
+        Vec::new(),
+        b"# vtk\ntitle\nASCII\nDATASET STRUCTURED_GRID\n".to_vec(),
+        binary[..binary.len() - 20].to_vec(),
+        edited("polygons", "3 0 2 3", "3 0 2 9"),
+        edited("polygons", "3 0 2 3", "999999999 0 2 3"),
+        edited("xml_ascii", "</PolyData>", ""),
+        edited("xml_ascii", "<Piece", "<Piece/><Piece"),
+        edited("xml_ascii", "NumberOfPoints=\"4\"", "NumberOfPoints=\"3\""),
+        edited("xml_compressed", " header_type=\"UInt32\"", ""),
+    ] {
+        let error = VtkLoader::new().parse(&bytes).unwrap_err();
+        assert!(error.to_string().starts_with("THREE.VTKLoader: "));
     }
 }
 

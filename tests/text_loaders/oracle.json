@@ -1770,6 +1770,1367 @@
 			}
 		}
 	},
+	"pcd": {
+		"files": {
+			"pcd/ascii/simple.pcd": {
+				"attributes": {
+					"position": {
+						"count": 213,
+						"hash": "2ebce16acb97d0b0",
+						"head": [
+							1064308499,
+							1051516375,
+							0,
+							1063810551,
+							1052146527,
+							0,
+							1062319056,
+							1050924810,
+							0,
+							1064882112,
+							1049515524,
+							0
+						]
+					},
+					"color": {
+						"count": 213,
+						"hash": "ed79fc95903a742d",
+						"head": [
+							1046284937,
+							1046284937,
+							1061081807,
+							1046284937,
+							1046284937,
+							1061081807,
+							1046284937,
+							1046284937,
+							1061081807,
+							1046284937,
+							1046284937,
+							1061081807
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": true
+				}
+			},
+			"pcd/binary/Zaghetto.pcd": {
+				"attributes": {
+					"position": {
+						"count": 59750,
+						"hash": "f473b05d378f6eb6",
+						"head": [
+							1060290523,
+							1062297414,
+							1057996742,
+							1060270055,
+							1062256645,
+							1057964027,
+							1060283812,
+							1062322244,
+							1057964027,
+							1060280793,
+							1062289361,
+							1057964027
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": false
+				}
+			},
+			"pcd/binary/Zaghetto_8bit.pcd": {
+				"attributes": {
+					"position": {
+						"count": 59750,
+						"hash": "f473b05d378f6eb6",
+						"head": [
+							1060290523,
+							1062297414,
+							1057996742,
+							1060270055,
+							1062256645,
+							1057964027,
+							1060283812,
+							1062322244,
+							1057964027,
+							1060280793,
+							1062289361,
+							1057964027
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": false
+				}
+			},
+			"pcd/binary_compressed/pcl_logo.pcd": {
+				"attributes": {
+					"position": {
+						"count": 12909,
+						"hash": "1842fe544847ece0",
+						"head": [
+							3212197652,
+							1048347830,
+							0,
+							3212197652,
+							1048488758,
+							0,
+							3212207718,
+							1048639753,
+							0,
+							3212211074,
+							1048750483,
+							0
+						]
+					},
+					"color": {
+						"count": 12909,
+						"hash": "9ba26e3746c7ec8e",
+						"head": [
+							1046284937,
+							1046284937,
+							1046284937,
+							1046284937,
+							1046284937,
+							1046284937,
+							1046284937,
+							1046284937,
+							1046284937,
+							1046284937,
+							1046284937,
+							1046284937
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": true
+				}
+			}
+		},
+		"synthetic": {
+			"all_fields": {
+				"text": "# .PCD v.7\nVERSION .7\nFIELDS x y z _ rgb normal_x normal_y normal_z intensity label\nSIZE 4 8 2 1 4 4 4 4 1 2\nTYPE F F I U F F F F U I\nCOUNT 1 1 1 3 1 1 1 1 1 1\nWIDTH 2\nHEIGHT 1\nDATA ascii\n1 2 3 9 9 9 4.2108e+06 0 0 1 0.5 -7\n-1 nan .5 9 9 9 2.3e-38 1 0 0 1 4294967297.9\n\n",
+				"littleEndian": true,
+				"attributes": {
+					"position": {
+						"count": 2,
+						"hash": "58664d36183ce605",
+						"head": [
+							1065353216,
+							1073741824,
+							1077936128,
+							3212836864,
+							2143289344,
+							1056964608
+						]
+					},
+					"normal": {
+						"count": 2,
+						"hash": "3b78ad1135ec9bb5",
+						"head": [
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0
+						]
+					},
+					"color": {
+						"count": 2,
+						"hash": "9d7e1f5db42a1dcb",
+						"head": [
+							1046284937,
+							1046284937,
+							1061081807,
+							1064614571,
+							1043091152,
+							1052644062
+						]
+					},
+					"intensity": {
+						"count": 2,
+						"hash": "52f9726525146cf5",
+						"head": [
+							1056964608,
+							1065353216
+						]
+					},
+					"label": {
+						"count": 2,
+						"hash": "79d2ad6b142b460e",
+						"head": [
+							4294967289,
+							1
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": true
+				}
+			},
+			"integer_rgb": {
+				"text": "# .PCD v.7\nVERSION .7\nFIELDS rgb x\nSIZE 4 4\nTYPE U F\nWIDTH 1\nHEIGHT 1\nDATA ascii\n16744448 1\n4278190335 2 3\n",
+				"littleEndian": true,
+				"attributes": {
+					"position": {
+						"count": 2,
+						"hash": "181f702f0234ebb8",
+						"head": [
+							1065353216,
+							2143289344,
+							2143289344,
+							1073741824,
+							2143289344,
+							2143289344
+						]
+					},
+					"color": {
+						"count": 2,
+						"hash": "ab033e0c5c8c4f59",
+						"head": [
+							1065353216,
+							1046284937,
+							0,
+							0,
+							0,
+							1065353216
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": true
+				}
+			},
+			"crlf": {
+				"text": "# .PCD v.7\r\nVERSION .7\r\nFIELDS x y z\r\nSIZE 4 4 4\r\nTYPE F F F\r\nCOUNT 1 1 1\r\nWIDTH 1\r\nHEIGHT 1\r\nDATA ascii\r\n1 2 3\r\n4 5\r\n",
+				"littleEndian": true,
+				"attributes": {
+					"position": {
+						"count": 2,
+						"hash": "6cde3b1e373a5595",
+						"head": [
+							1065353216,
+							1073741824,
+							1077936128,
+							1082130432,
+							1084227584,
+							2143289344
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": false
+				}
+			},
+			"only_label": {
+				"text": "# .PCD v.7\nVERSION .7\nFIELDS label\nSIZE 4\nTYPE U\nCOUNT 1\nWIDTH 1\nHEIGHT 1\nDATA ascii\n3\nx\n",
+				"littleEndian": true,
+				"attributes": {
+					"label": {
+						"count": 2,
+						"hash": "c7c2bf3b330983e6",
+						"head": [
+							3,
+							0
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": false
+				}
+			},
+			"lower_case": {
+				"text": "version .7\nfields x y z\nsize 4 4 4\ntype F F F\npoints 1\ndata ascii\n1 2 3\n",
+				"littleEndian": true,
+				"attributes": {
+					"position": {
+						"count": 1,
+						"hash": "1de40d89811fe258",
+						"head": [
+							1065353216,
+							1073741824,
+							1077936128
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": false
+				}
+			},
+			"unknown_data": {
+				"text": "# .PCD v.7\nVERSION .7\nFIELDS x y z\nSIZE 4 4 4\nTYPE F F F\nWIDTH 1\nHEIGHT 1\nDATA ASCII\n1 2 3\n",
+				"littleEndian": true,
+				"attributes": {},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": false
+				}
+			},
+			"little_endian": {
+				"hex": "23202e50434420762e370a56455253494f4e202e370a4649454c445320782079207a205f20726762206e6f726d616c5f78206e6f726d616c5f79206e6f726d616c5f7a20696e74656e73697479206c6162656c0a53495a4520342038203220312034203420342034203120320a5459504520462046204920552046204620462046205520490a434f554e5420312031203120332031203120312031203120310a574944544820320a48454947485420310a444154412062696e6172790a0000c03f9a9999999999b93fd4fe0000000a80ff00000000009a99193fcdcc4c3fc8feff0000c0bf9c7500883ce4377e2d010000000a80ff00000000009a99193fcdcc4c3f0103000000000000",
+				"littleEndian": true,
+				"attributes": {
+					"position": {
+						"count": 2,
+						"hash": "760117d859cdece2",
+						"head": [
+							1069547520,
+							1036831949,
+							3281387520,
+							3217031168,
+							2139095040,
+							1133936640
+						]
+					},
+					"normal": {
+						"count": 2,
+						"hash": "e1ac97cb43794401",
+						"head": [
+							0,
+							1058642330,
+							1061997773,
+							0,
+							1058642330,
+							1061997773
+						]
+					},
+					"color": {
+						"count": 2,
+						"hash": "0b30698850f38119",
+						"head": [
+							1065353216,
+							1046284937,
+							994503521,
+							1065353216,
+							1046284937,
+							994503521
+						]
+					},
+					"intensity": {
+						"count": 2,
+						"hash": "4b035cc06ee01939",
+						"head": [
+							1128792064,
+							1065353216
+						]
+					},
+					"label": {
+						"count": 2,
+						"hash": "b7cc676a621da873",
+						"head": [
+							4294967294,
+							3
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": true
+				}
+			},
+			"big_endian": {
+				"hex": "23202e50434420762e370a56455253494f4e202e370a4649454c445320782079207a205f20726762206e6f726d616c5f78206e6f726d616c5f79206e6f726d616c5f7a20696e74656e73697479206c6162656c0a53495a4520342038203220312034203420342034203120320a5459504520462046204920552046204620462046205520490a434f554e5420312031203120332031203120312031203120310a574944544820320a48454947485420310a444154412062696e6172790a3fc000003fb999999999999afed40000000a80ff00000000003f19999a3f4ccccdc8fffebfc000007e37e43c8800759c012d0000000a80ff00000000003f19999a3f4ccccd0100030000000000",
+				"littleEndian": false,
+				"attributes": {
+					"position": {
+						"count": 2,
+						"hash": "760117d859cdece2",
+						"head": [
+							1069547520,
+							1036831949,
+							3281387520,
+							3217031168,
+							2139095040,
+							1133936640
+						]
+					},
+					"normal": {
+						"count": 2,
+						"hash": "e1ac97cb43794401",
+						"head": [
+							0,
+							1058642330,
+							1061997773,
+							0,
+							1058642330,
+							1061997773
+						]
+					},
+					"color": {
+						"count": 2,
+						"hash": "0b30698850f38119",
+						"head": [
+							1065353216,
+							1046284937,
+							994503521,
+							1065353216,
+							1046284937,
+							994503521
+						]
+					},
+					"intensity": {
+						"count": 2,
+						"hash": "4b035cc06ee01939",
+						"head": [
+							1128792064,
+							1065353216
+						]
+					},
+					"label": {
+						"count": 2,
+						"hash": "b7cc676a621da873",
+						"head": [
+							4294967294,
+							3
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": true
+				}
+			},
+			"compressed": {
+				"hex": "23202e50434420762e370a56455253494f4e202e370a4649454c445320782079207a0a53495a452034203420340a545950452046204620490a434f554e542031203120310a574944544820330a48454947485420310a444154412062696e6172795f636f6d707265737365640a150000002c0000000b0000803f00000040000040402003e00b0be00000",
+				"littleEndian": true,
+				"attributes": {
+					"position": {
+						"count": 3,
+						"hash": "c850260358203f6a",
+						"head": [
+							1065353216,
+							1061158912,
+							1316814848,
+							1073741824,
+							1073741824,
+							1317011456,
+							1077936128,
+							1077936128,
+							1317044224
+						]
+					}
+				},
+				"groups": [],
+				"material": {
+					"size": 0.005,
+					"sizeAttenuation": true,
+					"vertexColors": false
+				}
+			}
+		}
+	},
+	"vtk": {
+		"synthetic": {
+			"polygons": {
+				"text": "# vtk DataFile Version 3.0\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nASCII\nDATASET POLYDATA\nPOINTS 4 float\n0 0 0 1 0 0\n1 1 0\n0 1 0\nPOLYGONS 3 13\n4 0 1 2 3\n3 0 2 3\n2 0 1\n\nPOINT_DATA 4\nNORMALS n float\n0 0 1\n0 1 0 1 0 0\n0 0 -1\n",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "626e9b4ee4828305",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "b8bcf1807bd20e35",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0,
+							0,
+							0,
+							3212836864
+						]
+					}
+				},
+				"groups": []
+			},
+			"strips": {
+				"text": "# vtk DataFile Version 3.0\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nASCII\nDATASET POLYDATA\nPOINTS 4 float\n0 0 0 1 0 0\n1 1 0\n0 1 0\nTRIANGLE_STRIPS 1 5\n4 0 1 3 2\n",
+				"index": [
+					0,
+					1,
+					3,
+					1,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "626e9b4ee4828305",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"point_colors": {
+				"text": "# vtk DataFile Version 3.0\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nASCII\nDATASET POLYDATA\nPOINTS 4 float\n0 0 0 1 0 0\n1 1 0\n0 1 0\nPOLYGONS 1 4\r\n3 0 1 2\r\nPOINT_DATA 4\nCOLOR_SCALARS c 3\n1 0 0\n0 0.5 0\n0 0 1\n.2 .2 .2\n",
+				"index": [
+					0,
+					1,
+					2
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "626e9b4ee4828305",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0
+						]
+					},
+					"color": {
+						"count": 4,
+						"hash": "89b5df34025670c4",
+						"head": [
+							1065353216,
+							0,
+							0,
+							0,
+							1046162842,
+							0,
+							0,
+							0,
+							1065353216,
+							1023908061,
+							1023908061,
+							1023908061
+						]
+					}
+				},
+				"groups": []
+			},
+			"cell_colors": {
+				"text": "# vtk DataFile Version 3.0\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nASCII\nDATASET POLYDATA\nPOINTS 4 float\n0 0 0 1 0 0\n1 1 0\n0 1 0\nPOLYGONS 2 8\n3 0 1 2\n3 0 2 3\nCELL_DATA 2\nCOLOR_SCALARS c 3\n1 0.5 0\n0 0 1\nLOOKUP_TABLE default\n",
+				"index": null,
+				"attributes": {
+					"position": {
+						"count": 6,
+						"hash": "02ff87c392969355",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							0,
+							0
+						]
+					},
+					"color": {
+						"count": 6,
+						"hash": "6f2d581480c52fe9",
+						"head": [
+							1065353216,
+							1025128023,
+							0,
+							1065353216,
+							1025128023,
+							0,
+							1065353216,
+							1025128023,
+							0,
+							0,
+							0,
+							1065353216
+						]
+					}
+				},
+				"groups": []
+			},
+			"both_data": {
+				"text": "# vtk DataFile Version 3.0\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nASCII\nDATASET POLYDATA\nPOINTS 4 float\n0 0 0 1 0 0\n1 1 0\n0 1 0\nPOLYGONS 1 4\n3 0 1 2\nCELL_DATA 1\nSCALARS s float 1\nLOOKUP_TABLE default\n5\nPOINT_DATA 4\nCOLOR_SCALARS c 3\n1 0 0 0 0.5 0 0 0 1 .2 .2 .2\nNORMALS n float\n0 0 1 0 0 1 0 0 1\n0 0 1\n",
+				"index": [
+					0,
+					1,
+					2
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "626e9b4ee4828305",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "8f2aba855178c105",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216
+						]
+					},
+					"color": {
+						"count": 4,
+						"hash": "89b5df34025670c4",
+						"head": [
+							1065353216,
+							0,
+							0,
+							0,
+							1046162842,
+							0,
+							0,
+							0,
+							1065353216,
+							1023908061,
+							1023908061,
+							1023908061
+						]
+					}
+				},
+				"groups": []
+			},
+			"only_points": {
+				"text": "# vtk DataFile Version 3.0\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nASCII\nDATASET POLYDATA\nPOINTS 4 float\n0 0 0 1 0 0\n1 1 0\n0 1 0\n",
+				"index": null,
+				"attributes": {
+					"position": {
+						"count": 0,
+						"hash": "cbf29ce484222325",
+						"head": []
+					},
+					"color": {
+						"count": 0,
+						"hash": "cbf29ce484222325",
+						"head": []
+					}
+				},
+				"groups": []
+			},
+			"binary_polygons": {
+				"hex": "232076746b204461746146696c652056657273696f6e20332e300a787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878780a42494e4152590a4441544153455420504f4c59444154410a504f494e5453203420666c6f61740a0000000000000000000000003f80000000000000000000003f8000003f80000000000000000000003f8000003dcccccd0a504f4c59474f4e53203220390a0000000400000000000000010000000200000003000000030000000000000002000000030a504f494e545f4441544120340a4e4f524d414c53206e20666c6f61740a00000000000000003f80000000000000000000003f800000000000003f800000000000003f80000000000000000000000a",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"binary_strips": {
+				"hex": "232076746b204461746146696c652056657273696f6e20332e300a787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878780a42494e4152590a4441544153455420504f4c59444154410a504f494e5453203420666c6f61740a0000000000000000000000003f80000000000000000000003f8000003f80000000000000000000003f8000003dcccccd0a545249414e474c455f535452495053203220390a0000000400000000000000010000000300000002000000030000000000000001000000020a",
+				"index": [
+					0,
+					1,
+					3,
+					1,
+					2,
+					3,
+					0,
+					1,
+					2
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_ascii": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"0\" NumberOfPolys=\"2\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"ascii\">\n  1 2 3 4\n </DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"ascii\">\n  0 0 1 0 0 1 0 1 0 1 0 0\n </DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"ascii\">\n  0 0 0 1 0 0 1 1 0 0 1 0.1\n </DataArray>\n</Points>\n<Polys>\n<DataArray type=\"Int32\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"ascii\">\n  0 1 2 3 0 2 3\n </DataArray>\n<DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"ascii\">\n  4 7\n </DataArray>\n</Polys>\n</Piece>\n</PolyData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_ascii_int64": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"0\" NumberOfPolys=\"2\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"ascii\">\n  1 2 3 4\n </DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"ascii\">\n  0 0 1 0 0 1 0 1 0 1 0 0\n </DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"ascii\">\n  0 0 0 1 0 0 1 1 0 0 1 0.1\n </DataArray>\n</Points>\n<Polys>\n<DataArray type=\"Int64\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"ascii\">\n  0 1 2 3 0 2 3\n </DataArray>\n<DataArray type=\"Int64\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"ascii\">\n  4 7\n </DataArray>\n</Polys>\n</Piece>\n</PolyData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_strip": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"1\" NumberOfPolys=\"0\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"ascii\">\n  1 2 3 4\n </DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"ascii\">\n  0 0 1 0 0 1 0 1 0 1 0 0\n </DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"ascii\">\n  0 0 0 1 0 0 1 1 0 0 1 0.1\n </DataArray>\n</Points>\n<Strips>\n<DataArray type=\"Int32\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"ascii\">\n  0 1 3 2\n </DataArray>\n<DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"ascii\">\n  4\n </DataArray>\n</Strips>\n</Piece>\n</PolyData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					3,
+					1,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_strips": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"2\" NumberOfPolys=\"0\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"ascii\">\n  1 2 3 4\n </DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"ascii\">\n  0 0 1 0 0 1 0 1 0 1 0 0\n </DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"ascii\">\n  0 0 0 1 0 0 1 1 0 0 1 0.1\n </DataArray>\n</Points>\n<Strips>\n<DataArray type=\"Int32\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"ascii\">\n  0 1 3 2 1 2 3\n </DataArray>\n<DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"ascii\">\n  4 7\n </DataArray>\n</Strips>\n</Piece>\n</PolyData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					3,
+					1,
+					2,
+					3,
+					0,
+					1,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_binary": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\" header_type=\"UInt32\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"0\" NumberOfPolys=\"2\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"binary\">EAAAAAAAgD8AAABAAABAQAAAgEA=</DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"binary\">MAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAAAAAA==</DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"binary\">MAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAIA/zczMPQ==</DataArray>\n</Points>\n<Polys>\n<DataArray type=\"Int32\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"binary\">HAAAAAAAAAABAAAAAgAAAAMAAAAAAAAAAgAAAAMAAAA=</DataArray>\n<DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"binary\">CAAAAAQAAAAHAAAA</DataArray>\n</Polys>\n</Piece>\n</PolyData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_binary_int64": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\" header_type=\"UInt64\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"0\" NumberOfPolys=\"2\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"binary\">EAAAAAAAAAAAAIA/AAAAQAAAQEAAAIBA</DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"binary\">MAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAAAA=</DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"binary\">MAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAACAP83MzD0=</DataArray>\n</Points>\n<Polys>\n<DataArray type=\"Int64\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"binary\">OAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAgAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAADAAAAAAAAAA==</DataArray>\n<DataArray type=\"Int64\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"binary\">EAAAAAAAAAAEAAAAAAAAAAcAAAAAAAAA</DataArray>\n</Polys>\n</Piece>\n</PolyData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_compressed": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\" header_type=\"UInt32\" compressor=\"vtkZLibDataCompressor\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"0\" NumberOfPolys=\"2\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"binary\">AQAAABAAAAAAAAAAGAAAAA==eJxjYGiwZ2BgcGBgcHBgYGhwAAAQgwJA</DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"binary\">AwAAABAAAAAAAAAADwAAABAAAAAQAAAAeJxjYICBBnsQCQAESwDAeJxjYACBBnsGKA0ACIYBf3icY2AAgQZ7BigAAAdHAMA=</DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"binary\">AwAAABAAAAAAAAAADQAAAA8AAAASAAAAeJxjYEAGDfYAAU8AwHicY2CAgQZ7EAYABYoBf3icY2CAgQb7s2fO2AIAC7gDYg==</DataArray>\n</Points>\n<Polys>\n<DataArray type=\"Int32\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"binary\">AgAAABAAAAAMAAAAFgAAABQAAAA=eJwFwQEBAAAAAaDw/7OCoBgOADgAB3icY2BgYGBiYGBgZmBgAAAAKAAG</DataArray>\n<DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"binary\">AQAAABAAAAAIAAAAEAAAAA==eJxjYWBgYGdgYAAAAEQADA==</DataArray>\n</Polys>\n</Piece>\n</PolyData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_compressed_int64": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\" header_type=\"UInt64\" compressor=\"vtkZLibDataCompressor\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"0\" NumberOfPolys=\"2\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"binary\">AQAAAAAAAAAYAAAAAAAAABAAAAAAAAAAGAAAAAAAAAA=eJxjYGiwZ2BgcGBgcHBgYGhwAAAQgwJA</DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"binary\">AgAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAASAAAAAAAAAA==eJxjYICBBnsGJDYAC4oBf3icY2AAgQZ7BhSagQEAFH4Bfw==</DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"binary\">AgAAAAAAAAAYAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAWAAAAAAAAAA==eJxjYEAGDfYwFgAHTwDAeJxjYGiwZwBjGGiwP3vmjC0AKRoE4A==</DataArray>\n</Points>\n<Polys>\n<DataArray type=\"Int64\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"binary\">AwAAAAAAAAAYAAAAAAAAAAgAAAAAAAAAEAAAAAAAAAAOAAAAAAAAAAsAAAAAAAAAeJxjYIAARijNBKUBADgABHicY2ZABUxQGgAAcAAGeJxjZoAAAAAgAAQ=</DataArray>\n<DataArray type=\"Int64\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"binary\">AQAAAAAAAAAYAAAAAAAAABAAAAAAAAAADgAAAAAAAAA=eJxjYYAAdigNAACIAAw=</DataArray>\n</Polys>\n</Piece>\n</PolyData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_appended": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\" header_type=\"UInt32\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"0\" NumberOfPolys=\"2\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"appended\" offset=\"0\"></DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"appended\" offset=\"28\"></DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"appended\" offset=\"100\"></DataArray>\n</Points>\n<Polys>\n<DataArray type=\"Int32\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"appended\" offset=\"172\"></DataArray>\n<DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"appended\" offset=\"216\"></DataArray>\n</Polys>\n</Piece>\n</PolyData>\n<AppendedData encoding=\"base64\">\n_EAAAAAAAgD8AAABAAABAQAAAgEA=MAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAAAAAA==MAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAIA/zczMPQ==HAAAAAAAAAABAAAAAgAAAAMAAAAAAAAAAgAAAAMAAAA=CAAAAAQAAAAHAAAA\n</AppendedData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			},
+			"xml_appended_compressed": {
+				"text": "<?xml version=\"1.0\"?>\n<!-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->\n<VTKFile type=\"PolyData\" version=\"1.0\" byte_order=\"LittleEndian\" header_type=\"UInt32\" compressor=\"vtkZLibDataCompressor\">\n<PolyData>\n<Piece NumberOfPoints=\"4\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"0\" NumberOfPolys=\"2\">\n<PointData Scalars=\"s\" Normals=\"n\">\n<DataArray type=\"Float32\" Name=\"s\" NumberOfComponents=\"1\" format=\"appended\" offset=\"0\"></DataArray>\n<DataArray type=\"Float32\" Name=\"n\" NumberOfComponents=\"3\" format=\"appended\" offset=\"56\"></DataArray>\n</PointData>\n<Points>\n<DataArray type=\"Float32\" Name=\"Points\" NumberOfComponents=\"3\" format=\"appended\" offset=\"152\"></DataArray>\n</Points>\n<Polys>\n<DataArray type=\"Int32\" Name=\"connectivity\" NumberOfComponents=\"1\" format=\"appended\" offset=\"248\"></DataArray>\n<DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"appended\" offset=\"332\"></DataArray>\n</Polys>\n</Piece>\n</PolyData>\n<AppendedData encoding=\"base64\">\n_AQAAABAAAAAAAAAAGAAAAA==eJxjYGiwZ2BgcGBgcHBgYGhwAAAQgwJAAwAAABAAAAAAAAAADwAAABAAAAAQAAAAeJxjYICBBnsQCQAESwDAeJxjYACBBnsGKA0ACIYBf3icY2AAgQZ7BigAAAdHAMA=AwAAABAAAAAAAAAADQAAAA8AAAASAAAAeJxjYEAGDfYAAU8AwHicY2CAgQZ7EAYABYoBf3icY2CAgQb7s2fO2AIAC7gDYg==AgAAABAAAAAMAAAAFgAAABQAAAA=eJwFwQEBAAAAAaDw/7OCoBgOADgAB3icY2BgYGBiYGBgZmBgAAAAKAAGAQAAABAAAAAIAAAAEAAAAA==eJxjYWBgYGdgYAAAAEQADA==\n</AppendedData>\n</VTKFile>\n",
+				"index": [
+					0,
+					1,
+					2,
+					0,
+					2,
+					3,
+					0,
+					2,
+					3
+				],
+				"attributes": {
+					"position": {
+						"count": 4,
+						"hash": "45162ea9b4f56047",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 4,
+						"hash": "fdb8fff316963555",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0,
+							0
+						]
+					}
+				},
+				"groups": []
+			}
+		}
+	},
 	"mtl": {
 		"base": "textures/",
 		"files": {

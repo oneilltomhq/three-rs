@@ -774,7 +774,7 @@ fn f32s(values: &[f64]) -> Vec<f32> {
 
 /// `new PointsMaterial( { size, sizeAttenuation: false } )`. The material is
 /// opaque until it is asked not to be, where a `PointsNodeMaterial` is not.
-fn points_material(size: f64) -> MeshBasicNodeMaterial {
+pub(super) fn points_material(size: f64) -> MeshBasicNodeMaterial {
     let mut material = MeshBasicNodeMaterial::points();
     material.transparent = false;
     material.size = size;
