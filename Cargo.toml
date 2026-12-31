@@ -90,7 +90,7 @@ meshopt-rs = { version = "0.1.2", features = ["experimental"] }
 image-webp = "0.2.4"
 # Inflate for the ZIP and ZIPS blocks of an OpenEXR file, which three.js hands
 # to its bundled `fflate.unzlibSync`. Already in the tree under `png`.
-miniz_oxide = "0.8"
+miniz_oxide = "0.9"
 # `unzipSync()` (`src/addons/libs/fflate.rs`), for the volume pages' zipped
 # voxels. Already in the tree through `png`, and pure Rust with its default
 # `miniz_oxide` backend.
