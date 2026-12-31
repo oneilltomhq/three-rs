@@ -35,6 +35,7 @@ pub mod lights;
 pub mod lines;
 pub mod loft_geometry;
 pub mod materials;
+pub mod math;
 pub mod misc;
 pub mod objects;
 pub mod raymarching;
