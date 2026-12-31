@@ -18,6 +18,11 @@ have their own sections after the release they ship with. The format follows [Ke
 - `ObjLoader` reads lines, points and point clouds, and takes an MTL file's
   materials with `set_materials`.
 - `Error::Parse`, for a file a loader without a variant of its own rejects.
+- The rest of three.js' addon helpers, in `addons::helpers`:
+  `AnimationPathHelper`, `OctreeHelper`, `RapierHelper`,
+  `VertexNormalsHelper`, `VertexTangentsHelper` and `ViewHelper` (#300).
+- `addons::math::Octree` and `addons::math::Capsule`, for collision tests
+  against a static world.
 
 ### Changed
 

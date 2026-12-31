@@ -115,6 +115,7 @@ three-rs/compute_reduce_frames
 three-rs/bitonic_sort_frames
 three-rs/prefix_sum_frames
 three-rs/water2_frames
+three-rs/view_helper_frames
 sdf-text/batched_text_culling
 sdf-text/batched_text_refill
 sdf-text/sdf_text_block

@@ -1,5 +1,6 @@
-//! The core helpers gate (issue #300): `tools/helpers_reference.mjs` runs
-//! three.js' own `src/helpers/` classes from the pinned checkout under node
+//! The helpers gate (issue #300): `tools/helpers_reference.mjs` runs
+//! three.js' own `src/helpers/` and `examples/jsm/helpers/` classes (and the
+//! `Octree` one of them draws) from the pinned checkout under node
 //! and prints what each builds; this test builds the same helpers with the
 //! same inputs and compares the two node for node: type, visibility,
 //! `matrixAutoUpdate`, position, quaternion, scale, local and world matrices,
@@ -21,26 +22,36 @@
 //! `f64` arithmetic whose order may differ, so they get a relative 1e-6;
 //! everything else is `f64` on both sides and gets 1e-9.
 //!
-//! Three's helpers all set `toneMapped: false`, which the port's materials
-//! have no field for: the test checks the reference says `false` and drops
-//! it from the comparison.
+//! Three's helpers all set `toneMapped: false`, `RapierHelper` excepted, which
+//! the port's materials have no field for: the test checks the reference says
+//! `false` and drops it from the comparison.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::process::Command;
 
 use serde_json::{json, Map, Value};
-use three_rs::core::{Index, Object3D, ObjectRef};
+use three_rs::addons::controls::PointerEvent;
+use three_rs::addons::helpers::{
+    AnimationPathHelper, AnimationPathHelperOptions, DebugRenderBuffers, OctreeHelper,
+    RapierHelper, VertexNormalsHelper, VertexTangentsHelper, ViewHelper,
+};
+use three_rs::addons::math::{Capsule, Octree, OctreeCollision};
+use three_rs::animation::{AnimationClip, InterpolationMode, KeyframeTrack};
+use three_rs::cameras::RenderCamera;
+use three_rs::core::{BufferAttribute, Index, Object3D, ObjectRef};
 use three_rs::geometries::{box_geometry, sphere_geometry};
 use three_rs::helpers::{
-    ArrowHelper, AxesHelper, Box3Helper, BoxHelper, DirectionalLightHelper, HemisphereLightHelper,
-    PlaneHelper, PointLightHelper, PolarGridHelper, SkeletonHelper, SpotLightHelper,
+    ArrowHelper, AxesHelper, Box3Helper, BoxHelper, CameraHelper, DirectionalLightHelper,
+    HemisphereLightHelper, PlaneHelper, PointLightHelper, PolarGridHelper, SkeletonHelper,
+    SpotLightHelper,
 };
 use three_rs::lights::{DirectionalLight, HemisphereLight, PointLight, SpotLight};
 use three_rs::materials::{MaterialKind, MeshBasicNodeMaterial, Side};
-use three_rs::math::{Box3, Color, Plane, Vector3};
+use three_rs::math::{Box3, Color, Plane, Quaternion, Ray, Sphere, Vector3, Vector4};
 use three_rs::objects::{Bone, Group, Mesh, Skeleton, SkinnedMesh};
 use three_rs::testing::three_js_dir;
+use three_rs::{OrthographicCamera, PerspectiveCamera};
 
 // --- Reference ---------------------------------------------------------------
 
@@ -89,6 +100,8 @@ fn material_type(m: &MeshBasicNodeMaterial) -> String {
     match (m.kind, m.refraction_ratio) {
         (MaterialKind::Basic, 0.0) => "LineBasicMaterial".to_owned(),
         (MaterialKind::Basic, 0.98) => "MeshBasicMaterial".to_owned(),
+        (MaterialKind::Points, _) => "PointsMaterial".to_owned(),
+        (MaterialKind::Sprite, _) => "SpriteMaterial".to_owned(),
         (kind, ratio) => format!("{kind:?} with refraction_ratio {ratio}"),
     }
 }
@@ -106,7 +119,9 @@ fn side(side: Side) -> Value {
 fn dump(node: &ObjectRef) -> Value {
     let object = node.borrow();
 
-    let geometry = object.geometry().map_or(Value::Null, |geometry| {
+    // The script leaves out the quad every sprite shares.
+    let geometry = object.geometry().filter(|_| !object.payload.is_sprite());
+    let geometry = geometry.map_or(Value::Null, |geometry| {
         let index = match &geometry.index {
             None => Value::Null,
             Some(Index::U16(values)) => json!(values),
@@ -128,7 +143,7 @@ fn dump(node: &ObjectRef) -> Value {
     });
 
     let material = object.material().map_or(Value::Null, |m| {
-        json!({
+        let mut value = json!({
             "type": material_type(m),
             "side": side(m.side),
             "color": color(m.color),
@@ -139,7 +154,12 @@ fn dump(node: &ObjectRef) -> Value {
             "vertexColors": m.vertex_colors,
             "wireframe": m.wireframe,
             "fog": m.fog,
-        })
+        });
+        if m.kind == MaterialKind::Points {
+            value["size"] = json!(m.size);
+            value["sizeAttenuation"] = json!(m.size_attenuation);
+        }
+        value
     });
 
     let q = object.quaternion;
@@ -195,6 +215,7 @@ fn compare(path: &str, expected: &Value, actual: &Value, failures: &mut Vec<Stri
             if path.ends_with(".material") {
                 match e.remove("toneMapped") {
                     Some(Value::Bool(false)) => {}
+                    Some(Value::Bool(true)) if path.starts_with("rapier.") => {}
                     other => failures.push(format!(
                         "{path}.toneMapped: three {other:?}, the port only has false"
                     )),
@@ -738,11 +759,374 @@ fn skeleton_skinned() -> Value {
     ])
 }
 
+fn vector3(v: Vector3) -> Value {
+    floats([v.x, v.y, v.z])
+}
+
+/// `cameraHelper( camera )` in the script, for a camera already posed. `zoom`
+/// sets its zoom to 2 and updates its projection.
+fn camera_scenario<C: RenderCamera>(mut camera: C, zoom: impl FnOnce(&mut C)) -> Value {
+    let root = transformed_root();
+    camera.update_matrix_world();
+    let helper = CameraHelper::new(&camera);
+    root.add(&helper.node);
+    root.update_matrix_world(false);
+    let built = dump(&helper.node);
+
+    zoom(&mut camera);
+    helper.update(&camera);
+    helper.set_colors(
+        hex(0x112233),
+        hex(0x445566),
+        hex(0x778899),
+        hex(0xaabbcc),
+        hex(0xddeeff),
+    );
+
+    stages(vec![("built", built), ("updated", dump(&helper.node))])
+}
+
+fn camera_perspective() -> Value {
+    let mut camera = PerspectiveCamera::new(60.0, 1.5, 0.5, 20.0);
+    camera.node.borrow_mut().position.set(1.0, 2.0, 3.0);
+    camera.look_at(&Vector3::ZERO);
+    camera_scenario(camera, |camera| {
+        camera.zoom = 2.0;
+        camera.update_projection_matrix();
+    })
+}
+
+fn camera_orthographic() -> Value {
+    let mut camera = OrthographicCamera::new(-2.0, 3.0, 1.5, -1.0, 0.5, 20.0);
+    camera.object.position.set(1.0, 2.0, 3.0);
+    camera.look_at(&Vector3::ZERO);
+    camera_scenario(camera, |camera| {
+        camera.zoom = 2.0;
+        camera.update_projection_matrix();
+    })
+}
+
+/// The mesh of `vertexHelper()` in the script, under a transformed root.
+/// The root comes along: a child does not keep its parent alive.
+fn vertex_mesh() -> (ObjectRef, ObjectRef) {
+    let root = transformed_root();
+    let mut geometry = box_geometry(1.0, 2.0, 3.0, 1, 1, 1);
+    // The port has no `computeTangents()`; any vectors do.
+    let tangents = (0..24).flat_map(|i| [(i % 3) as f32 - 1.0, (i % 5) as f32 * 0.25, 0.5, 1.0]);
+    geometry.set_attribute("tangent", BufferAttribute::new(tangents.collect(), 4));
+    let mesh = Mesh::new(std::rc::Rc::new(geometry), MeshBasicNodeMaterial::new());
+    {
+        let mut object = mesh.borrow_mut();
+        object.position.set(1.0, 2.0, 3.0);
+        object.set_rotation(0.3, 0.4, 0.5);
+        object.scale.set(1.0, 2.0, 0.5);
+    }
+    root.add(&mesh);
+    root.update_matrix_world(false);
+    (root, mesh)
+}
+
+fn move_vertex_mesh(mesh: &ObjectRef) {
+    let mut object = mesh.borrow_mut();
+    object.position.set(-2.0, 0.0, 1.0);
+    object.scale.set(-1.0, 1.0, 3.0);
+}
+
+fn vertex_normals_scenario(size: f64, color: Color) -> Value {
+    let (_root, mesh) = vertex_mesh();
+    let mut helper = VertexNormalsHelper::new(&mesh, size, color);
+    helper.node.update_matrix_world(false);
+    let built = dump(&helper.node);
+
+    move_vertex_mesh(&mesh);
+    helper.size = 0.5;
+    helper.update();
+
+    stages(vec![("built", built), ("moved", dump(&helper.node))])
+}
+
+fn vertex_normals() -> Value {
+    vertex_normals_scenario(1.0, hex(0xff0000))
+}
+
+fn vertex_normals_colored() -> Value {
+    vertex_normals_scenario(2.5, hex(0x3366ff))
+}
+
+fn vertex_tangents_scenario(size: f64, color: Color) -> Value {
+    let (_root, mesh) = vertex_mesh();
+    let mut helper = VertexTangentsHelper::new(&mesh, size, color);
+    helper.node.update_matrix_world(false);
+    let built = dump(&helper.node);
+
+    move_vertex_mesh(&mesh);
+    helper.size = 0.5;
+    helper.update();
+
+    stages(vec![("built", built), ("moved", dump(&helper.node))])
+}
+
+fn vertex_tangents() -> Value {
+    vertex_tangents_scenario(1.0, hex(0x00ffff))
+}
+
+fn vertex_tangents_colored() -> Value {
+    vertex_tangents_scenario(2.5, hex(0x3366ff))
+}
+
+/// `animatedObject( interpolation )` in the script: root, parent, object and
+/// clip. The track is named for the object's name here, its uuid there.
+fn animated_object(
+    interpolation: Option<InterpolationMode>,
+) -> (ObjectRef, ObjectRef, ObjectRef, AnimationClip) {
+    let root = transformed_root();
+    let parent = Group::new();
+    {
+        let mut group = parent.borrow_mut();
+        group.position.set(0.0, 1.0, 0.0);
+        group.set_rotation(0.0, 0.5, 0.0);
+    }
+    let object = Object3D::new_node();
+    object.borrow_mut().name = "mover".to_owned();
+    parent.add(&object);
+    root.add(&parent);
+
+    let scale = KeyframeTrack::vector("mover.scale", vec![0.0], vec![1.0; 3], None);
+    let position = KeyframeTrack::vector(
+        "mover.position",
+        vec![0.0, 0.5, 2.0],
+        vec![0.0, 0.0, 0.0, 1.0, 2.0, 3.0, -1.0, 4.0, 0.5],
+        interpolation,
+    );
+    let clip = AnimationClip::from_tracks("move", vec![scale.unwrap(), position.unwrap()]);
+    (root, parent, object, clip)
+}
+
+fn animation_path() -> Value {
+    let (root, parent, object, clip) = animated_object(None);
+    let helper = AnimationPathHelper::new(&clip, &object, &AnimationPathHelperOptions::default());
+    root.add(&helper.node);
+    root.update_matrix_world(false);
+    helper.update_matrix_world(false);
+    let built = dump(&helper.node);
+
+    parent.borrow_mut().position.set(2.0, 0.0, -1.0);
+    helper.set_color(hex(0x123456));
+    helper.set_marker_color(hex(0xabcdef));
+    helper.update_matrix_world(false);
+    // The renderer's own update comes after, and must leave the matrices be.
+    root.update_matrix_world(true);
+
+    stages(vec![("built", built), ("moved", dump(&helper.node))])
+}
+
+fn animation_path_options() -> Value {
+    let (_root, _parent, object, clip) = animated_object(Some(InterpolationMode::Smooth));
+
+    let mut options = AnimationPathHelperOptions::default();
+    options.color = hex(0x0000ff);
+    options.marker_color = hex(0xffff00);
+    options.divisions = 7;
+    options.marker_size = 9.0;
+    let markers = AnimationPathHelper::new(&clip, &object, &options);
+
+    let mut options = AnimationPathHelperOptions::default();
+    options.divisions = 3;
+    options.show_markers = false;
+    let line = AnimationPathHelper::new(&clip, &object, &options);
+    assert!(line.points.is_none());
+
+    stages(vec![
+        ("markers", dump(&markers.node)),
+        ("line", dump(&line.node)),
+    ])
+}
+
+fn animation_path_no_track() -> Value {
+    let (root, _parent, _object, clip) = animated_object(None);
+    let other = Object3D::new_node();
+    let helper = AnimationPathHelper::new(&clip, &other, &AnimationPathHelperOptions::default());
+    root.add(&helper.node);
+    helper.update_matrix_world(false);
+    root.update_matrix_world(false);
+
+    stages(vec![("built", dump(&helper.node))])
+}
+
+fn rapier() -> Value {
+    let helper = RapierHelper::new();
+    helper.update(DebugRenderBuffers {
+        vertices: vec![0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 1.0, 2.0, 3.0, -1.0, 0.0, 0.5],
+        colors: vec![
+            1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.5, 0.0, 1.0, 0.0, 0.5,
+        ],
+    });
+
+    stages(vec![("updated", dump(&helper.node))])
+}
+
+fn octree() -> Value {
+    // A shape pushed off one edge just touches the next triangle on it, and the
+    // last bit decides whether that is another hit. A quaternion keeps `sin()`
+    // and `cos()`, which differ there between node and Rust, out of the pose.
+    let root = Object3D::new_node();
+    {
+        let mut object = root.borrow_mut();
+        object.position.set(0.25, -1.0, 2.0);
+        object.set_rotation_from_quaternion(&Quaternion::new(0.1, 0.7, 0.1, 0.7));
+        object.scale.set(1.5, 1.5, 1.5);
+    }
+    let mesh = |geometry| Mesh::new(std::rc::Rc::new(geometry), MeshBasicNodeMaterial::new());
+    let floor = mesh(box_geometry(6.0, 1.0, 6.0, 3, 1, 3));
+    floor.borrow_mut().position.set(0.0, -1.0, 0.0);
+    let ball = mesh(sphere_geometry(1.5, 12, 8).to_non_indexed());
+    ball.borrow_mut().position.set(1.0, 1.0, 0.0);
+    let hidden = mesh(sphere_geometry(20.0, 32, 16));
+    hidden.borrow_mut().layers.set(3);
+    for mesh in [&floor, &ball, &hidden] {
+        root.add(mesh);
+    }
+
+    let mut octree = Octree::new();
+    octree.from_graph_node(&root);
+    let helper = OctreeHelper::new(&octree, hex(0xffff00));
+    let built = dump(&helper.node);
+
+    let at = |x: f64, y: f64, z: f64| {
+        let mut v = Vector3::new(x, y, z);
+        v.apply_matrix4(&root.borrow().matrix_world);
+        v
+    };
+    let contact = |hit: Option<OctreeCollision>| {
+        hit.map_or(
+            Value::Null,
+            |hit| json!({ "normal": vector3(hit.normal), "depth": hit.depth }),
+        )
+    };
+
+    let (mut rays, mut spheres, mut boxes, mut capsules) = (vec![], vec![], vec![], vec![]);
+    for [x, y, z] in [
+        [0.0, 0.0, 0.0],
+        [1.0, 2.2, 0.3],
+        [-2.0, -0.4, 1.0],
+        [2.9, -0.6, -2.8],
+        [-1.0, 9.0, 0.0],
+        [2.0, 1.0, 0.7],
+    ] {
+        let ray = Ray::new(at(x, y + 5.0, z), normalized(0.05, -1.0, 0.1));
+        rays.push(octree.ray_intersect(&ray).map_or(Value::Null, |hit| {
+            let t = hit.triangle;
+            json!({
+                "distance": hit.distance,
+                "position": vector3(hit.position),
+                "triangle": floats([t.a, t.b, t.c].into_iter().flat_map(|v| v.to_array())),
+            })
+        }));
+        spheres.push(contact(
+            octree.sphere_intersect(&Sphere::new(at(x, y, z), 0.6)),
+        ));
+        let min = at(x, y, z);
+        let mut max = min;
+        max.add_scalar(0.7);
+        boxes.push(contact(octree.box_intersect(&Box3::new(min, max))));
+        capsules.push(contact(octree.capsule_intersect(&Capsule::new(
+            at(x, y, z),
+            at(x, y + 1.0, z),
+            0.35,
+        ))));
+    }
+
+    let mut coarse = Octree::new();
+    coarse.max_level = 1;
+    coarse.triangles_per_leaf = 20;
+    coarse.from_graph_node(&ball);
+    helper.update(&coarse);
+
+    stages(vec![
+        ("built", built),
+        ("updated", dump(&helper.node)),
+        ("rays", Value::Array(rays)),
+        ("spheres", Value::Array(spheres)),
+        ("boxes", Value::Array(boxes)),
+        ("capsules", Value::Array(capsules)),
+    ])
+}
+
+fn view() -> Value {
+    let mut camera = PerspectiveCamera::new(50.0, 1.0, 0.1, 2000.0);
+    let reset = |camera: &mut PerspectiveCamera| {
+        camera.node.borrow_mut().position.set(3.0, 4.0, 5.0);
+        camera.look_at(&Vector3::new(1.0, 0.0, 0.0));
+    };
+    reset(&mut camera);
+
+    let mut helper = ViewHelper::new(800.0, 500.0);
+    helper.center.set(1.0, 0.0, 0.0);
+    let viewport = |helper: &ViewHelper| {
+        let Vector4 { x, y, z, w } = helper.viewport();
+        floats([x, y, z, w])
+    };
+
+    let corner = viewport(&helper);
+    helper.update_matrix_world(&camera.node.borrow());
+    let built = dump(&helper.node);
+    helper.location.right = 10.0;
+    helper.location.bottom = 20.0;
+    let inset = viewport(&helper);
+    helper.location.left = Some(30.0);
+    helper.location.top = Some(40.0);
+    let top_left = viewport(&helper);
+    helper.location.left = None;
+    helper.location.top = None;
+
+    let pose = |camera: &PerspectiveCamera, helper: &ViewHelper| {
+        let object = camera.node.borrow();
+        let (p, q) = (object.position, object.quaternion);
+        let animating = if helper.animating() { 1.0 } else { 0.0 };
+        floats([p.x, p.y, p.z, q.x, q.y, q.z, q.w, animating])
+    };
+    let mut clicks = Vec::new();
+    for y in (0..=128).step_by(8) {
+        for x in (0..=128).step_by(8) {
+            reset(&mut camera);
+            helper.update_matrix_world(&camera.node.borrow());
+            let event = PointerEvent {
+                client_x: 662.0 + f64::from(x),
+                client_y: 352.0 + f64::from(y),
+                ..PointerEvent::default()
+            };
+            if !helper.handle_click(&event, &camera.node.borrow()) {
+                clicks.push(Value::Null);
+                continue;
+            }
+            assert!(
+                !helper.handle_click(&event, &camera.node.borrow()),
+                "a click during a turn is ignored"
+            );
+
+            helper.update(0.05, &mut camera.node.borrow_mut());
+            let turning = pose(&camera, &helper);
+            for _ in 0..20 {
+                helper.update(0.1, &mut camera.node.borrow_mut());
+            }
+            clicks.push(json!({ "turning": turning, "turned": pose(&camera, &helper) }));
+        }
+    }
+
+    stages(vec![
+        ("built", built),
+        ("corner", corner),
+        ("inset", inset),
+        ("top_left", top_left),
+        ("clicks", Value::Array(clicks)),
+    ])
+}
+
 /// Builds one scenario's stages, as the script's function of the same name.
 type Scenario = fn() -> Value;
 
 #[test]
-fn core_helpers_match_three() {
+fn helpers_match_three() {
     let reference = reference();
     let reference = reference.as_object().expect("the reference is an object");
 
@@ -771,6 +1155,18 @@ fn core_helpers_match_three() {
         ("skeleton", skeleton_scenario),
         ("skeleton_bone_root", skeleton_bone_root),
         ("skeleton_skinned", skeleton_skinned),
+        ("camera_perspective", camera_perspective),
+        ("camera_orthographic", camera_orthographic),
+        ("vertex_normals", vertex_normals),
+        ("vertex_normals_colored", vertex_normals_colored),
+        ("vertex_tangents", vertex_tangents),
+        ("vertex_tangents_colored", vertex_tangents_colored),
+        ("animation_path", animation_path),
+        ("animation_path_options", animation_path_options),
+        ("animation_path_no_track", animation_path_no_track),
+        ("rapier", rapier),
+        ("octree", octree),
+        ("view", view),
     ];
 
     // Every scenario the script runs is checked here, and the other way round.
