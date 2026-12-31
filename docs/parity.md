@@ -24,10 +24,10 @@ This matrix judges every exported name in three.js r188 (ef8cc643) — `src/`, t
 | nodes | 142 | 106 | 26 | 4 | 6 | 78% |
 | tsl | 702 | 589 | 55 | 33 | 25 | 87% |
 | addons/controls | 11 | 1 | 6 | 4 | 0 | 9% |
-| addons/loaders | 73 | 17 | 6 | 50 | 0 | 23% |
+| addons/loaders | 73 | 18 | 6 | 49 | 0 | 25% |
 | addons/postprocessing | 24 | 0 | 0 | 0 | 24 | — |
 | addons/other | 107 | 27 | 7 | 51 | 22 | 32% |
-| **total** | **1340** | **924** | **139** | **162** | **115** | **75%** |
+| **total** | **1340** | **925** | **139** | **161** | **115** | **76%** |
 
 TSL by family:
 
@@ -717,7 +717,7 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `SPLATLoader` | Absent | — | — |  |
 | `SPZLoader` | Absent | — | — |  |
 | `STLLoader` | Present | StlLoader, Stl (src/loaders/stl_loader.rs:39) | tests/loaders_text.rs (bit oracle against three's parse under node) | ASCII and binary, colours included |
-| `SVGLoader` | Absent | — | — |  |
+| `SVGLoader` | Present | SvgLoader (src/loaders/svg_loader.rs:325) | tests/loaders_svg.rs (bit oracle against three's loader in Chrome, over every vendor SVG) | no DOM: data.xml is left out and userData.node is the element's name and attributes; gradient textures computed rather than drawn on a canvas; malformed XML is an error |
 | `TDSLoader` | Absent | — | — |  |
 | `TGALoader` | Absent | — | — |  |
 | `TIFFLoader` | Absent | — | — |  |

@@ -122,6 +122,10 @@ impl CatmullRomCurve3 {
 impl Curve for CatmullRomCurve3 {
     type Point = Vector3;
 
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn type_name(&self) -> &'static str {
         "CatmullRomCurve3"
     }

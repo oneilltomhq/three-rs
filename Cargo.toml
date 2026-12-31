@@ -95,7 +95,8 @@ miniz_oxide = "0.8"
 # voxels. Already in the tree through `png`, and pure Rust with its default
 # `miniz_oxide` backend.
 flate2 = "1.1"
-# The `DOMParser` of the loaders whose format is XML (`VTKLoader`'s `.vtp`).
+# The `DOMParser` of the loaders whose format is XML (SVG, `VTKLoader`'s
+# `.vtp`).
 # Pure Rust, and its one dependency (`memchr`) is as well.
 roxmltree = "0.21"
 

@@ -158,10 +158,10 @@ textures, KTX2, `HdrLoader`, `HdrCubeTextureLoader`, `UltraHdrLoader`,
 `ExrLoader` (uncompressed, RLE, ZIP), `IesLoader`, `BufferGeometryLoader`,
 `ObjectLoader` (the objects the ported pages load), `ObjLoader` with
 `MtlLoader`, `StlLoader`, `PlyLoader`, `XyzLoader`, `PcdLoader`, `VtkLoader`,
-`GcodeLoader`, `FbxLoader` (ASCII static meshes), the LUT loaders (`.cube`, `.3dl`, image) and
-typeface.json fonts (`FontLoader`). Every loader is synchronous. They share a
-`Loader` trait, `LoadingManager` and `Cache`, except that `GltfLoader` takes
-no manager yet.
+`GcodeLoader`, `SvgLoader`, `FbxLoader` (ASCII static meshes), the LUT loaders
+(`.cube`, `.3dl`, image) and typeface.json fonts (`FontLoader`). Every loader
+is synchronous. They share a `Loader` trait, `LoadingManager` and `Cache`,
+except that `GltfLoader` takes no manager yet.
 
 **Animation.** Keyframe tracks of every value type, clips, `PropertyMixer`,
 `PropertyBinding` (position, quaternion, scale and morph influences),

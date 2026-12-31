@@ -7,10 +7,8 @@
 //! `ColorSpace::LinearSrgb` (identity) and `enabled = true` with an sRGB input
 //! maps to `ColorSpace::Srgb`.
 //!
-//! Skipped: `Color.NAMES`, `setColorName`, and all the `setStyle*` tests (the
-//! port has no CSS colour parser or named-colour table — nothing in the ladder
-//! needs one; the HSL/RGB expectations those tests check are covered here via
-//! `set_hsl`/`set_rgb`). Also skipped: `isColor`, `clone` (`Copy`), `toJSON`,
+//! The `setStyle*` tests are rows of one table. Skipped: `Color.NAMES` (the
+//! table is private), `isColor`, `clone` (`Copy`), `toJSON`,
 //! `iterable`, and the `toArray(array, offset)` sparse-array assertions.
 
 mod support;
@@ -386,4 +384,50 @@ fn set_hsl_red() {
     let mut c = Color::default();
     c.set_hsl(1.0, 1.0, 0.5, ColorSpace::LinearSrgb);
     assert_eq!((c.r, c.g, c.b), (1.0, 0.0, 0.0));
+}
+
+#[test]
+fn set_style() {
+    let aliceblue = Some([240.0 / 255.0, 248.0 / 255.0, 1.0]);
+    let red = Some([1.0, 0.0, 0.0]);
+    let navy = Some([8.0 / 255.0, 25.0 / 255.0, 178.0 / 255.0]);
+    for (style, want) in [
+        ("rgb(8,25,178)", navy),
+        ("rgba(8,25,178,200)", navy),
+        ("rgb( 255 , 0,   0 )", red),
+        ("rgb(300,0,0)", red),
+        ("rgba( 100% ,50%  ,  10%, 0.5 )", Some([1.0, 0.5, 0.1])),
+        ("rgb(100%,50.5%,10.25%)", Some([1.0, 0.505, 0.1025])),
+        ("hsl(360,100.0%,50.0%)", red),
+        ("hsla( 360,  100% , 50%,  .5 )", red),
+        ("hsl(-120,100%,50%)", Some([0.0, 0.0, 1.0])),
+        ("#F8A", Some([1.0, 136.0 / 255.0, 170.0 / 255.0])),
+        (
+            "#F8ABC1",
+            Some([248.0 / 255.0, 171.0 / 255.0, 193.0 / 255.0]),
+        ),
+        ("aliceblue", aliceblue),
+        ("AliceBlue", aliceblue),
+        // None of these is a colour to three.
+        ("", None),
+        ("#12345", None),
+        ("#ff000080", None),
+        ("#\u{e9}", None),
+        ("rgb(1,2)", None),
+        ("rgb(1%,2,3)", None),
+        ("rgb(1.5,2,3)", None),
+        ("rgb(-1,2,3)", None),
+        ("rgb(255 0 0)", None),
+        ("rgba(1,2,3,x)", None),
+        ("hsl(--1,1%,1%)", None),
+        ("url(#a)", None),
+        ("nocolor", None),
+    ] {
+        let mut c = Color::new(0.25, 0.5, 0.75);
+        c.set_style(style, ColorSpace::LinearSrgb);
+        assert_eq!(c.to_array(), want.unwrap_or([0.25, 0.5, 0.75]), "{style}");
+    }
+    let mut c = Color::default();
+    c.set_color_name("yellowgreen", ColorSpace::Srgb);
+    assert_eq!(c, Color::from_hex(0x9acd32));
 }

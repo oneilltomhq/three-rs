@@ -217,6 +217,7 @@ mod implementations {
         PcdLoader => ObjectRef,
         PlyLoader => BufferGeometry,
         StlLoader => Stl,
+        SvgLoader => SvgData,
         TextureLoader => Texture,
         UltraHdrLoader => Texture,
         VtkLoader => BufferGeometry,

@@ -66,6 +66,10 @@ impl<P> QuadraticBezierCurve<P> {
 impl<P: BezierVector> Curve for QuadraticBezierCurve<P> {
     type Point = P;
 
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn type_name(&self) -> &'static str {
         P::QUADRATIC_TYPE_NAME
     }
@@ -102,6 +106,10 @@ impl<P> CubicBezierCurve<P> {
 
 impl<P: BezierVector> Curve for CubicBezierCurve<P> {
     type Point = P;
+
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
 
     fn type_name(&self) -> &'static str {
         P::CUBIC_TYPE_NAME

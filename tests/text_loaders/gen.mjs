@@ -1,6 +1,6 @@
 // Regenerates `oracle.json` from three.js' own MTLLoader, STLLoader, XYZLoader,
-// GCodeLoader, PCDLoader and VTKLoader, so `tests/loaders_text.rs` grades the Rust loaders against
-// the JavaScript ones rather than against themselves.
+// GCodeLoader, PCDLoader and VTKLoader, so `tests/loaders_text.rs` grades the
+// Rust loaders against the JavaScript ones rather than against themselves.
 //
 //     node tests/text_loaders/gen.mjs   # THREE_JS_DIR, or ~/src/vendor/three.js
 //
@@ -9,8 +9,7 @@
 // textures come from a LoadingManager handler that notes the URL and makes an
 // empty texture.
 //
-// VTKLoader's XML half needs a DOMParser, so those files are parsed in Chrome:
-// the one three's own `npm ci` downloads, or CHROME.
+// VTKLoader's XML half needs a DOMParser, so `chrome.mjs` runs that one.
 //
 // Files of the vendor tree are named, not copied. Synthetic inputs are in the
 // oracle, as text or as hex. Attributes are recorded as in
@@ -18,14 +17,12 @@
 // values as bit patterns.
 
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { inChrome, THREE_DIR } from './chrome.mjs';
 
-const THREE_DIR = process.env.THREE_JS_DIR || path.join( os.homedir(), 'src/vendor/three.js' );
 const build = pathToFileURL( path.join( THREE_DIR, 'build/three.module.js' ) ).href;
 const THREE = await import( build );
 
@@ -403,55 +400,19 @@ const vtkXml = {
 
 // All of VTK in Chrome, for one path. Each case goes over as base64 and comes
 // back as the arrays.
-async function vtkInChrome( inputs ) {
+const vtkInputs = Object.entries( { ...vtkText, ...vtkBinary, ...vtkXml } );
+const vtkOutputs = await inChrome( async ( inputs ) => {
 
-	const { default: puppeteer } = await import( pathToFileURL( createRequire( path.join( THREE_DIR, 'package.json' ) ).resolve( 'puppeteer' ) ).href );
-	const server = http.createServer( ( request, response ) => {
+	const { VTKLoader } = await import( '/examples/jsm/loaders/VTKLoader.js' );
+	return inputs.map( ( base64 ) => {
 
-		const { pathname } = new URL( request.url, 'http://localhost' );
-		if ( pathname === '/' ) {
-
-			response.setHeader( 'content-type', 'text/html' );
-			response.end( '<script type="importmap">{"imports":{"three":"/build/three.module.js"}}</script>' );
-			return;
-
-		}
-
-		response.setHeader( 'content-type', 'text/javascript' );
-		fs.createReadStream( path.join( THREE_DIR, path.normalize( pathname ) ) ).on( 'error', () => response.writeHead( 404 ).end() ).pipe( response );
+		const geometry = new VTKLoader().parse( Uint8Array.from( atob( base64 ), ( c ) => c.charCodeAt( 0 ) ).buffer );
+		const attributes = Object.entries( geometry.attributes ).map( ( [ name, { array, itemSize } ] ) => [ name, itemSize, Array.from( new Uint32Array( array.buffer, array.byteOffset, array.length ) ) ] );
+		return { attributes, index: geometry.index && Array.from( geometry.index.array ) };
 
 	} );
-	await new Promise( ( resolve ) => server.listen( 0, '127.0.0.1', resolve ) );
-	const browser = await puppeteer.launch( { headless: true, executablePath: process.env.CHROME, args: [ '--no-sandbox' ] } );
 
-	try {
-
-		const page = await browser.newPage();
-		await page.goto( `http://127.0.0.1:${ server.address().port }/` );
-		return await page.evaluate( async ( inputs ) => {
-
-			const { VTKLoader } = await import( '/examples/jsm/loaders/VTKLoader.js' );
-			return inputs.map( ( base64 ) => {
-
-				const geometry = new VTKLoader().parse( Uint8Array.from( atob( base64 ), ( c ) => c.charCodeAt( 0 ) ).buffer );
-				const attributes = Object.entries( geometry.attributes ).map( ( [ name, { array, itemSize } ] ) => [ name, itemSize, Array.from( new Uint32Array( array.buffer, array.byteOffset, array.length ) ) ] );
-				return { attributes, index: geometry.index && Array.from( geometry.index.array ) };
-
-			} );
-
-		}, inputs.map( ( bytes ) => bytes.toString( 'base64' ) ) );
-
-	} finally {
-
-		await browser.close();
-		server.close();
-
-	}
-
-}
-
-const vtkInputs = Object.entries( { ...vtkText, ...vtkBinary, ...vtkXml } );
-const vtkOutputs = await vtkInChrome( vtkInputs.map( ( [ , input ] ) => Buffer.from( input ) ) );
+}, vtkInputs.map( ( [ , input ] ) => Buffer.from( input ).toString( 'base64' ) ) );
 const vtk = Object.fromEntries( vtkInputs.map( ( [ name, input ], i ) => {
 
 	const geometry = new THREE.BufferGeometry();

@@ -102,6 +102,10 @@ impl EllipseCurve {
 impl Curve for EllipseCurve {
     type Point = Vector2;
 
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn type_name(&self) -> &'static str {
         if self.is_arc {
             "ArcCurve"

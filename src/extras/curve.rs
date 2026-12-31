@@ -131,6 +131,13 @@ pub trait Curve {
     /// `[0,1]`.
     fn get_point(&self, t: f64) -> Self::Point;
 
+    /// The curve as an `Any`, to downcast to its own type where three.js tests
+    /// `curve.isLineCurve` and the like. `None` for a type that does not offer
+    /// it; every curve of this crate does.
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        None
+    }
+
     /// `Curve.type`: `'LineCurve'`, `'EllipseCurve'`, `'Path'`, ...
     fn type_name(&self) -> &'static str;
 
