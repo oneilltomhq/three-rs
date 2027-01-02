@@ -11,8 +11,8 @@
 //! `init()` runs. So this module is the one place the loaders touch the outside
 //! world, and it has two implementations:
 //!
-//! * natively, `read` and `read_to_string` are `std::fs`;
-//! * on wasm32, they look the path up in a map the host filled with
+//! * natively, `read` is `std::fs::read`;
+//! * on wasm32, it looks the path up in a map the host filled with
 //!   `preload` beforehand (wasm32 only, so not a link from these docs), and a
 //!   miss is an `Error::Io` carrying
 //!   `ErrorKind::NotFound` — the same error a missing file gives natively, so a
@@ -62,8 +62,7 @@ pub fn preload(path: impl Into<PathBuf>, bytes: Vec<u8>) {
     PRELOADED.with(|map| map.borrow_mut().insert(path.into(), bytes));
 }
 
-/// Starts recording the paths `read` and `read_to_string` are called with,
-/// discarding anything an earlier recording had collected.
+/// Starts recording the paths `read` is called with, discarding anything an earlier recording had collected.
 ///
 /// The asset manifests the browser shell ships are derived from a native run of
 /// each example's `init()` between this and [`stop_recording`], so that they
@@ -95,21 +94,6 @@ fn record(path: &Path) {
 pub(crate) fn read(path: &Path) -> Result<Vec<u8>, Error> {
     record(path);
     read_inner(path)
-}
-
-/// `std::fs::read_to_string`, or the preloaded map on wasm32.
-///
-/// The wasm32 side decodes the preloaded bytes as UTF-8 and reports a failure
-/// the way `std::fs::read_to_string` does, as an `InvalidData` io error, so
-/// that a caller sees one error shape per target.
-pub(crate) fn read_to_string(path: &Path) -> Result<String, Error> {
-    let bytes = read(path)?;
-    String::from_utf8(bytes).map_err(|error| {
-        Error::io(
-            path,
-            std::io::Error::new(std::io::ErrorKind::InvalidData, error.utf8_error()),
-        )
-    })
 }
 
 #[cfg(not(target_arch = "wasm32"))]

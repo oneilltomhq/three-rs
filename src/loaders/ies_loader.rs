@@ -20,6 +20,7 @@
 
 use std::path::Path;
 
+use super::loader::LoaderSettings;
 use super::lut_text::to_uint8;
 use crate::error::Error;
 use crate::extras::to_half_float;
@@ -29,6 +30,7 @@ use crate::textures::{MinFilter, Texture, TextureFilter, TextureType, Wrapping};
 /// `new IESLoader()`.
 #[derive(Debug, Clone)]
 pub struct IesLoader {
+    pub(super) settings: LoaderSettings,
     texture_type: TextureType,
 }
 
@@ -42,6 +44,7 @@ impl IesLoader {
     /// `new IESLoader()` — `type = HalfFloatType`.
     pub fn new() -> Self {
         Self {
+            settings: LoaderSettings::default(),
             texture_type: TextureType::HalfFloat,
         }
     }
@@ -69,8 +72,9 @@ impl IesLoader {
     /// `loader.load( url )`, synchronously: the file at `path` through
     /// [`parse`](Self::parse).
     pub fn load(&self, path: impl AsRef<Path>) -> Result<Texture, Error> {
-        let data = crate::io::read(path.as_ref())?;
-        self.parse(&String::from_utf8_lossy(&data))
+        self.settings.load_with(path.as_ref(), |_, bytes| {
+            self.parse(&String::from_utf8_lossy(&bytes))
+        })
     }
 
     /// `loader.parse( text )`: the profile as a one-channel texture. X holds

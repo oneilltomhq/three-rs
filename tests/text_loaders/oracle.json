@@ -1,0 +1,2933 @@
+{
+	"xyz": {
+		"files": {
+			"xyz/helix_201.xyz": {
+				"attributes": {
+					"position": {
+						"count": 201,
+						"hash": "a7e199c61cdf4be9",
+						"head": [
+							1051991324,
+							3209263294,
+							3224889108,
+							1057061302,
+							3207936472,
+							3224879017,
+							1059351357,
+							3206106880,
+							3224868644,
+							1061250849,
+							3203228552,
+							3224857974
+						]
+					}
+				},
+				"groups": []
+			}
+		},
+		"synthetic": {
+			"colors": {
+				"text": "# comment\n0 0 0 255 128 0\r\n  1 2\t3   10 20 30  \n",
+				"attributes": {
+					"position": {
+						"count": 2,
+						"hash": "932e9f9e1e67e7e8",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							1073741824,
+							1077936128
+						]
+					},
+					"color": {
+						"count": 2,
+						"hash": "87a0ace5287b0586",
+						"head": [
+							1065353216,
+							1046284937,
+							0,
+							994503521,
+							1004878273,
+							1012184777
+						]
+					}
+				},
+				"groups": []
+			},
+			"skipped": {
+				"text": "1 2\n1 2 3 4\n\n1 2 3 4 5 6 7\n7 8 9\n",
+				"attributes": {
+					"position": {
+						"count": 1,
+						"hash": "664f18628cb48755",
+						"head": [
+							1088421888,
+							1090519040,
+							1091567616
+						]
+					}
+				},
+				"groups": []
+			},
+			"mixed": {
+				"text": "1 2 3\n4 5 6 7 8 9\n-1e2 abc .5x\n",
+				"attributes": {
+					"position": {
+						"count": 3,
+						"hash": "be2717c060992186",
+						"head": [
+							1065353216,
+							1073741824,
+							1077936128,
+							1082130432,
+							1084227584,
+							1086324736,
+							3267887104,
+							2143289344,
+							1056964608
+						]
+					},
+					"color": {
+						"count": 1,
+						"hash": "95d30d17f7ecd3cd",
+						"head": [
+							990592605,
+							991896244,
+							993199882
+						]
+					}
+				},
+				"groups": []
+			},
+			"empty": {
+				"text": "",
+				"attributes": {
+					"position": {
+						"count": 0,
+						"hash": "cbf29ce484222325",
+						"head": []
+					}
+				},
+				"groups": []
+			}
+		}
+	},
+	"gcode": {
+		"files": {
+			"gcode/benchy.gcode": {
+				"name": "gcode",
+				"rotation": [
+					-1.5707963267948966,
+					0,
+					0
+				],
+				"children": [
+					{
+						"type": "LineSegments",
+						"name": "layer122",
+						"material": "extruded",
+						"color": 65280,
+						"attributes": {
+							"position": {
+								"count": 102168,
+								"hash": "5b2535f707b0f551",
+								"head": [
+									0,
+									0,
+									1097859072,
+									0,
+									0,
+									1097859072,
+									1116742746,
+									1119177015,
+									1050253722,
+									1116801860,
+									1119132320,
+									1050253722
+								]
+							}
+						},
+						"groups": []
+					},
+					{
+						"type": "LineSegments",
+						"name": "layer122",
+						"material": "path",
+						"color": 16711680,
+						"attributes": {
+							"position": {
+								"count": 27120,
+								"hash": "a3158e9a92b6104a",
+								"head": [
+									0,
+									0,
+									0,
+									0,
+									0,
+									1097859072,
+									0,
+									0,
+									1097859072,
+									0,
+									0,
+									1097859072
+								]
+							}
+						},
+						"groups": []
+					}
+				]
+			},
+			"gcode/test_m82.gcode": {
+				"name": "gcode",
+				"rotation": [
+					-1.5707963267948966,
+					0,
+					0
+				],
+				"children": [
+					{
+						"type": "LineSegments",
+						"name": "layer2",
+						"material": "extruded",
+						"color": 65280,
+						"attributes": {
+							"position": {
+								"count": 70,
+								"hash": "82b47e3f6a7b1710",
+								"head": [
+									1092616192,
+									0,
+									1065353216,
+									1092563807,
+									1065325268,
+									1065353216,
+									1092563807,
+									1065325268,
+									1065353216,
+									1092407175,
+									1073630199,
+									1065353216
+								]
+							}
+						},
+						"groups": []
+					},
+					{
+						"type": "LineSegments",
+						"name": "layer2",
+						"material": "path",
+						"color": 16711680,
+						"attributes": {
+							"position": {
+								"count": 4,
+								"hash": "22184548da77cbcb",
+								"head": [
+									0,
+									0,
+									0,
+									0,
+									0,
+									1065353216,
+									0,
+									0,
+									1065353216,
+									1092616192,
+									0,
+									1065353216
+								]
+							}
+						},
+						"groups": []
+					}
+				]
+			},
+			"gcode/test_m83.gcode": {
+				"name": "gcode",
+				"rotation": [
+					-1.5707963267948966,
+					0,
+					0
+				],
+				"children": [
+					{
+						"type": "LineSegments",
+						"name": "layer2",
+						"material": "extruded",
+						"color": 65280,
+						"attributes": {
+							"position": {
+								"count": 70,
+								"hash": "82b47e3f6a7b1710",
+								"head": [
+									1092616192,
+									0,
+									1065353216,
+									1092563807,
+									1065325268,
+									1065353216,
+									1092563807,
+									1065325268,
+									1065353216,
+									1092407175,
+									1073630199,
+									1065353216
+								]
+							}
+						},
+						"groups": []
+					},
+					{
+						"type": "LineSegments",
+						"name": "layer2",
+						"material": "path",
+						"color": 16711680,
+						"attributes": {
+							"position": {
+								"count": 4,
+								"hash": "22184548da77cbcb",
+								"head": [
+									0,
+									0,
+									0,
+									0,
+									0,
+									1065353216,
+									0,
+									0,
+									1065353216,
+									1092616192,
+									0,
+									1065353216
+								]
+							}
+						},
+						"groups": []
+					}
+				]
+			}
+		},
+		"synthetic": {
+			"layers": {
+				"text": "G1 X1 Y1 Z0.2\nG1 X2 E1\nG1 X3 E2\nG1 Z0.4\nG1 X4 E2.5\ng0 x5 y6 f300\nG1 X6 E1\n",
+				"whole": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer3",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 6,
+									"hash": "0430bf04764a45e4",
+									"head": [
+										1065353216,
+										1065353216,
+										1045220557,
+										1073741824,
+										1065353216,
+										1045220557,
+										1073741824,
+										1065353216,
+										1045220557,
+										1077936128,
+										1065353216,
+										1045220557
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer3",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 8,
+									"hash": "c72cf36e4a03c18f",
+									"head": [
+										0,
+										0,
+										0,
+										1065353216,
+										1065353216,
+										1045220557,
+										1077936128,
+										1065353216,
+										1045220557,
+										1077936128,
+										1065353216,
+										1053609165
+									]
+								}
+							},
+							"groups": []
+						}
+					]
+				},
+				"split": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 0,
+									"hash": "cbf29ce484222325",
+									"head": []
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 2,
+									"hash": "857f1b285e5cfbca",
+									"head": [
+										0,
+										0,
+										0,
+										1065353216,
+										1065353216,
+										1045220557
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 4,
+									"hash": "adf22c2bc03b1620",
+									"head": [
+										1065353216,
+										1065353216,
+										1045220557,
+										1073741824,
+										1065353216,
+										1045220557,
+										1073741824,
+										1065353216,
+										1045220557,
+										1077936128,
+										1065353216,
+										1045220557
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 2,
+									"hash": "0ee9955af9cbfef1",
+									"head": [
+										1077936128,
+										1065353216,
+										1045220557,
+										1077936128,
+										1065353216,
+										1053609165
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer2",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 2,
+									"hash": "a54c68ceb2016ab1",
+									"head": [
+										1077936128,
+										1065353216,
+										1053609165,
+										1082130432,
+										1065353216,
+										1053609165
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer2",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 4,
+									"hash": "f51ecc1dc1d9a590",
+									"head": [
+										1082130432,
+										1065353216,
+										1053609165,
+										1084227584,
+										1086324736,
+										1053609165,
+										1084227584,
+										1086324736,
+										1053609165,
+										1086324736,
+										1086324736,
+										1053609165
+									]
+								}
+							},
+							"groups": []
+						}
+					]
+				}
+			},
+			"relative": {
+				"text": "G91\nG1 X1 Y1 E1\nG1 X1 E1\nM82\nG1 X1 E1\nG1 Y1 E3\nG90\nG1 X0 E4\nM83\nG1 X1 E1\nG1 X2 E1\nG91\nG1 X1 E0\n",
+				"whole": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 12,
+									"hash": "5daefd9ae7132125",
+									"head": [
+										0,
+										0,
+										0,
+										1065353216,
+										1065353216,
+										0,
+										1065353216,
+										1065353216,
+										0,
+										1073741824,
+										1065353216,
+										0
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 4,
+									"hash": "566a0a5f6ef8c3f5",
+									"head": [
+										1073741824,
+										1065353216,
+										0,
+										1077936128,
+										1065353216,
+										0,
+										1073741824,
+										1073741824,
+										0,
+										1077936128,
+										1073741824,
+										0
+									]
+								}
+							},
+							"groups": []
+						}
+					]
+				},
+				"split": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 12,
+									"hash": "5daefd9ae7132125",
+									"head": [
+										0,
+										0,
+										0,
+										1065353216,
+										1065353216,
+										0,
+										1065353216,
+										1065353216,
+										0,
+										1073741824,
+										1065353216,
+										0
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 4,
+									"hash": "566a0a5f6ef8c3f5",
+									"head": [
+										1073741824,
+										1065353216,
+										0,
+										1077936128,
+										1065353216,
+										0,
+										1073741824,
+										1073741824,
+										0,
+										1077936128,
+										1073741824,
+										0
+									]
+								}
+							},
+							"groups": []
+						}
+					]
+				}
+			},
+			"set_position": {
+				"text": "G92 X5 E10\nG1 X6 E11\nG92 E0\nG1 X7 E1\nG92\nG1 Y1 E2 X1 X2\n",
+				"whole": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 6,
+									"hash": "e3ee770711b7f9b8",
+									"head": [
+										1084227584,
+										0,
+										0,
+										1086324736,
+										0,
+										0,
+										1086324736,
+										0,
+										0,
+										1088421888,
+										0,
+										0
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 0,
+									"hash": "cbf29ce484222325",
+									"head": []
+								}
+							},
+							"groups": []
+						}
+					]
+				},
+				"split": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 6,
+									"hash": "e3ee770711b7f9b8",
+									"head": [
+										1084227584,
+										0,
+										0,
+										1086324736,
+										0,
+										0,
+										1086324736,
+										0,
+										0,
+										1088421888,
+										0,
+										0
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 0,
+									"hash": "cbf29ce484222325",
+									"head": []
+								}
+							},
+							"groups": []
+						}
+					]
+				}
+			},
+			"comments": {
+				"text": "; header\nG1 X1 E1 ; to the right X9\nG1;\nG1 X2 E2;\r\nG1 X3 ;x\rE3\nG2 X1 Y1\nT0\n\n G1  X4\tE9 \n",
+				"whole": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 8,
+									"hash": "436ee6bcf3f13a75",
+									"head": [
+										0,
+										0,
+										0,
+										1065353216,
+										0,
+										0,
+										1065353216,
+										0,
+										0,
+										1073741824,
+										0,
+										0
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 0,
+									"hash": "cbf29ce484222325",
+									"head": []
+								}
+							},
+							"groups": []
+						}
+					]
+				},
+				"split": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 8,
+									"hash": "436ee6bcf3f13a75",
+									"head": [
+										0,
+										0,
+										0,
+										1065353216,
+										0,
+										0,
+										1065353216,
+										0,
+										0,
+										1073741824,
+										0,
+										0
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 0,
+									"hash": "cbf29ce484222325",
+									"head": []
+								}
+							},
+							"groups": []
+						}
+					]
+				}
+			},
+			"malformed": {
+				"text": "G1 Xa E1\nG1 X1 Ebc\nG1 Z E3\nG1\n",
+				"whole": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 2,
+									"hash": "62be7cb8cf0e0128",
+									"head": [
+										0,
+										0,
+										0,
+										2143289344,
+										0,
+										0
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer1",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 6,
+									"hash": "259eb1d1caca9248",
+									"head": [
+										2143289344,
+										0,
+										0,
+										1065353216,
+										0,
+										0,
+										1065353216,
+										0,
+										0,
+										1065353216,
+										0,
+										2143289344
+									]
+								}
+							},
+							"groups": []
+						}
+					]
+				},
+				"split": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 2,
+									"hash": "62be7cb8cf0e0128",
+									"head": [
+										0,
+										0,
+										0,
+										2143289344,
+										0,
+										0
+									]
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 6,
+									"hash": "259eb1d1caca9248",
+									"head": [
+										2143289344,
+										0,
+										0,
+										1065353216,
+										0,
+										0,
+										1065353216,
+										0,
+										0,
+										1065353216,
+										0,
+										2143289344
+									]
+								}
+							},
+							"groups": []
+						}
+					]
+				}
+			},
+			"empty": {
+				"text": "",
+				"whole": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": [
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "extruded",
+							"color": 65280,
+							"attributes": {
+								"position": {
+									"count": 0,
+									"hash": "cbf29ce484222325",
+									"head": []
+								}
+							},
+							"groups": []
+						},
+						{
+							"type": "LineSegments",
+							"name": "layer0",
+							"material": "path",
+							"color": 16711680,
+							"attributes": {
+								"position": {
+									"count": 0,
+									"hash": "cbf29ce484222325",
+									"head": []
+								}
+							},
+							"groups": []
+						}
+					]
+				},
+				"split": {
+					"name": "gcode",
+					"rotation": [
+						-1.5707963267948966,
+						0,
+						0
+					],
+					"children": []
+				}
+			}
+		}
+	},
+	"stl": {
+		"files": {
+			"stl/ascii/pr2_head_pan.stl": {
+				"attributes": {
+					"position": {
+						"count": 3000,
+						"hash": "f30d0f5655af8aef",
+						"head": [
+							3181045113,
+							3183678868,
+							3177996895,
+							3181464275,
+							3181550443,
+							3176739006,
+							3180871301,
+							3182724177,
+							3178283852,
+							3181045113,
+							3183678868,
+							3177996895
+						]
+					},
+					"normal": {
+						"count": 3000,
+						"hash": "1e186be1f29ac6f0",
+						"head": [
+							3208831287,
+							1026111710,
+							3206916906,
+							3208831287,
+							1026111710,
+							3206916906,
+							3208831287,
+							1026111710,
+							3206916906,
+							3211133138,
+							3175381796,
+							3202315771
+						]
+					}
+				},
+				"groups": [
+					[
+						0,
+						3000,
+						0
+					]
+				],
+				"groupNames": [
+					"MYSOLID created by IVCON, original data in binary/pr2_head_pan.stl"
+				],
+				"alpha": null
+			},
+			"stl/ascii/pr2_head_tilt.stl": {
+				"attributes": {
+					"position": {
+						"count": 3156,
+						"hash": "086b73d820f41a26",
+						"head": [
+							1031405526,
+							1036240854,
+							1038802265,
+							1031405526,
+							1036756921,
+							1037939111,
+							1033255046,
+							1036240854,
+							1038802399,
+							1033255046,
+							1036772088,
+							1040527433
+						]
+					},
+					"normal": {
+						"count": 3156,
+						"hash": "b0704bade8abb2d5",
+						"head": [
+							910775196,
+							3210459449,
+							3204668994,
+							910775196,
+							3210459449,
+							3204668994,
+							910775196,
+							3210459449,
+							3204668994,
+							914765757,
+							3210588751,
+							1056965296
+						]
+					}
+				},
+				"groups": [
+					[
+						0,
+						3156,
+						0
+					]
+				],
+				"groupNames": [
+					"MYSOLID created by IVCON, original data in binary/pr2_head_tilt.stl"
+				],
+				"alpha": null
+			},
+			"stl/ascii/slotted_disk.stl": {
+				"attributes": {
+					"position": {
+						"count": 864,
+						"hash": "3a2acff67e8806a0",
+						"head": [
+							3167574163,
+							1045114719,
+							3181631242,
+							0,
+							1056964608,
+							3181631242,
+							1020090515,
+							1045114719,
+							3181631242,
+							1020090515,
+							1045114719,
+							3181631242
+						]
+					},
+					"normal": {
+						"count": 864,
+						"hash": "1b1c1804f699ca94",
+						"head": [
+							0,
+							0,
+							3212836864,
+							0,
+							0,
+							3212836864,
+							0,
+							0,
+							3212836864,
+							0,
+							0,
+							3212836864
+						]
+					}
+				},
+				"groups": [
+					[
+						0,
+						864,
+						0
+					]
+				],
+				"groupNames": [
+					"DiskBase"
+				],
+				"alpha": null
+			},
+			"stl/binary/colored.stl": {
+				"attributes": {
+					"position": {
+						"count": 6468,
+						"hash": "b872a5a1df114198",
+						"head": [
+							1053873590,
+							1055513373,
+							3166667926,
+							1053153788,
+							1056095284,
+							3171808071,
+							1053825048,
+							1055513373,
+							985724457,
+							1053873590,
+							1055513373,
+							3166667926
+						]
+					},
+					"normal": {
+						"count": 6468,
+						"hash": "b5bdcb120a233dbb",
+						"head": [
+							1058924120,
+							1061767985,
+							1024660199,
+							1058924120,
+							1061767985,
+							1024660199,
+							1058924120,
+							1061767985,
+							1024660199,
+							1059133181,
+							1061615172,
+							3136058147
+						]
+					},
+					"color": {
+						"count": 6468,
+						"hash": "896d4cc9ea5c228d",
+						"head": [
+							1065353216,
+							1045181291,
+							0,
+							1065353216,
+							1045181291,
+							0,
+							1065353216,
+							1045181291,
+							0,
+							1065353216,
+							1045181291,
+							0
+						]
+					}
+				},
+				"groups": [],
+				"groupNames": [],
+				"alpha": 1
+			},
+			"stl/binary/pr2_head_pan.stl": {
+				"attributes": {
+					"position": {
+						"count": 3000,
+						"hash": "5acda6b4d2c7b884",
+						"head": [
+							3181045105,
+							3183678848,
+							3177996932,
+							3181464280,
+							3181550439,
+							3176739004,
+							3180871346,
+							3182724210,
+							3178283836,
+							3181045105,
+							3183678848,
+							3177996932
+						]
+					},
+					"normal": {
+						"count": 3000,
+						"hash": "f252ef0f77d6b64f",
+						"head": [
+							3208831281,
+							1026111704,
+							3206916901,
+							3208831281,
+							1026111704,
+							3206916901,
+							3208831281,
+							1026111704,
+							3206916901,
+							3211133145,
+							3175381927,
+							3202315762
+						]
+					}
+				},
+				"groups": [],
+				"groupNames": [],
+				"alpha": null
+			},
+			"stl/binary/pr2_head_tilt.stl": {
+				"attributes": {
+					"position": {
+						"count": 3156,
+						"hash": "d63a366ad2f9eb96",
+						"head": [
+							1031405605,
+							1036240859,
+							1038802326,
+							1031405605,
+							1036756945,
+							1037939133,
+							1033255046,
+							1036240857,
+							1038802340,
+							1033255046,
+							1036772149,
+							1040527413
+						]
+					},
+					"normal": {
+						"count": 3156,
+						"hash": "0f9a06fd452d7ff2",
+						"head": [
+							912129742,
+							3210459442,
+							3204668999,
+							912129742,
+							3210459442,
+							3204668999,
+							912129742,
+							3210459442,
+							3204668999,
+							915324771,
+							3210588749,
+							1056965291
+						]
+					}
+				},
+				"groups": [],
+				"groupNames": [],
+				"alpha": null
+			}
+		},
+		"synthetic": {
+			"solids": {
+				"text": "solid first part\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid first part\nsolid\nfacet normal 0 1 0\nouter loop\nvertex 1e1 -2.5E-1 +.5\nvertex 1. 2 3\nvertex 4 5 6\nendloop\nendfacet\nendsolid\n",
+				"attributes": {
+					"position": {
+						"count": 6,
+						"hash": "43cebe96b4f94e18",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							1092616192,
+							3196059648,
+							1056964608
+						]
+					},
+					"normal": {
+						"count": 6,
+						"hash": "1dcb9d986321d745",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0
+						]
+					}
+				},
+				"groups": [
+					[
+						0,
+						3,
+						0
+					],
+					[
+						3,
+						3,
+						1
+					]
+				],
+				"groupNames": [
+					"first part",
+					"facet normal 0 1 0"
+				],
+				"alpha": null
+			},
+			"no_name": {
+				"text": "solid\n\nfacetfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid                                                                                    ",
+				"attributes": {
+					"position": {
+						"count": 3,
+						"hash": "1d3535e07c06fa35",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							0,
+							1065353216,
+							0
+						]
+					},
+					"normal": {
+						"count": 3,
+						"hash": "7ce656229a057e88",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216
+						]
+					}
+				},
+				"groups": [
+					[
+						0,
+						3,
+						0
+					]
+				],
+				"groupNames": [
+					""
+				],
+				"alpha": null
+			},
+			"malformed_faces": {
+				"text": "solid x\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nendloop\nendfacet\nfacet\nvertex 1 2 3\nendfacet\nfacet normal 1 0 0\nnormal 0 1 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nvertex 4 4 4\nendloop\nendfacet\nendsolid x\n",
+				"attributes": {
+					"position": {
+						"count": 7,
+						"hash": "dee172c18eeb8185",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1073741824,
+							1077936128,
+							0,
+							0,
+							0
+						]
+					},
+					"normal": {
+						"count": 7,
+						"hash": "e6c465ae62196828",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							1065353216,
+							0
+						]
+					}
+				},
+				"groups": [
+					[
+						0,
+						7,
+						0
+					]
+				],
+				"groupNames": [
+					"x"
+				],
+				"alpha": null
+			},
+			"malformed_floats": {
+				"text": "solid x\nfacet normal nan nan nan\nouter loop\nvertex nan 1 2\nvertex 1 2\nvertex 1,2,3\nvertex 1   x\nvertex     x\nvertex . + 5e\nvertex 1 2 3abc\nvertex 1\n2\r\n\t3\nendloop\nendfacet\nendsolid x\n",
+				"attributes": {
+					"position": {
+						"count": 6,
+						"hash": "092de5089cf43655",
+						"head": [
+							1065353216,
+							1073741824,
+							2143289344,
+							1065353216,
+							2143289344,
+							2143289344,
+							2143289344,
+							2143289344,
+							2143289344,
+							2143289344,
+							2143289344,
+							1084227584
+						]
+					},
+					"normal": {
+						"count": 6,
+						"hash": "3ecb33e15783bec5",
+						"head": [
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0,
+							0
+						]
+					}
+				},
+				"groups": [
+					[
+						0,
+						6,
+						0
+					]
+				],
+				"groupNames": [
+					"x"
+				],
+				"alpha": null
+			},
+			"bom": {
+				"text": "﻿solid x\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid x\n",
+				"attributes": {
+					"position": {
+						"count": 3,
+						"hash": "1d3535e07c06fa35",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							0,
+							1065353216,
+							0
+						]
+					},
+					"normal": {
+						"count": 3,
+						"hash": "7ce656229a057e88",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216
+						]
+					}
+				},
+				"groups": [
+					[
+						0,
+						3,
+						0
+					]
+				],
+				"groupNames": [
+					"x"
+				],
+				"alpha": null
+			},
+			"unterminated": {
+				"text": "solid x\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\n",
+				"attributes": {
+					"position": {
+						"count": 0,
+						"hash": "cbf29ce484222325",
+						"head": []
+					},
+					"normal": {
+						"count": 0,
+						"hash": "cbf29ce484222325",
+						"head": []
+					}
+				},
+				"groups": [],
+				"groupNames": [],
+				"alpha": null
+			},
+			"plain": {
+				"hex": "736f6c6964206275742062696e61727920616c6c207468652073616d650000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000803f0000000000000000000000000000803f0000000000000000000000000000803f000000000700",
+				"attributes": {
+					"position": {
+						"count": 3,
+						"hash": "1d3535e07c06fa35",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							0,
+							1065353216,
+							0
+						]
+					},
+					"normal": {
+						"count": 3,
+						"hash": "7ce656229a057e88",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216
+						]
+					}
+				},
+				"groups": [],
+				"groupNames": [],
+				"alpha": null
+			},
+			"trailing": {
+				"hex": "6e6f74206120732d6f2d6c2d692d6400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000803f0000000000000000000000000000803f0000000000000000000000000000803f000000000000cdcccc3dcdcccc3dcdcc8c3fcdcccc3dcdcccc3dcdcccc3dcdcc8c3fcdcccc3dcdcccc3dcdcccc3dcdcc8c3fcdcccc3d0000000000",
+				"attributes": {
+					"position": {
+						"count": 6,
+						"hash": "97d28491b8400e77",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							1036831949,
+							1036831949,
+							1036831949
+						]
+					},
+					"normal": {
+						"count": 6,
+						"hash": "236a1b6bcdd3ff44",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							1036831949,
+							1036831949,
+							1066192077
+						]
+					}
+				},
+				"groups": [],
+				"groupNames": [],
+				"alpha": null
+			},
+			"colors": {
+				"hex": "434f4c4f523dff80004020434f4c4f523d102030802c4d4154455249414c3d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000803f0000000000000000000000000000803f0000000000000000000000000000803f00000000008000000000000000000000803f0000000000000000000000000000803f0000000000000000000000000000803f00000000ff0d",
+				"attributes": {
+					"position": {
+						"count": 6,
+						"hash": "35c832ab776efc45",
+						"head": [
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							0,
+							0
+						]
+					},
+					"normal": {
+						"count": 6,
+						"hash": "abc4dda369498cf5",
+						"head": [
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216,
+							0,
+							0,
+							1065353216
+						]
+					},
+					"color": {
+						"count": 6,
+						"hash": "7db9655f348b5e2a",
+						"head": [
+							1000982966,
+							1013753311,
+							1022501165,
+							1000982966,
+							1013753311,
+							1022501165,
+							1000982966,
+							1013753311,
+							1022501165,
+							1065353216,
+							1045181291,
+							1008476552
+						]
+					}
+				},
+				"groups": [],
+				"groupNames": [],
+				"alpha": 0.5019607843137255
+			},
+			"empty": {
+				"hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+				"attributes": {
+					"position": {
+						"count": 0,
+						"hash": "cbf29ce484222325",
+						"head": []
+					},
+					"normal": {
+						"count": 0,
+						"hash": "cbf29ce484222325",
+						"head": []
+					}
+				},
+				"groups": [],
+				"groupNames": [],
+				"alpha": null
+			}
+		}
+	},
+	"mtl": {
+		"base": "textures/",
+		"files": {
+			"obj/female02/female02.mtl": {
+				"urls": [
+					"textures/01_-_Default1noCulling.JPG",
+					"textures/02_-_Default1noCulling.JPG",
+					"textures/01_-_Default1noCulling.JPG",
+					"textures/03_-_Default1noCulling.JPG",
+					"textures/03_-_Default1noCulling.JPG",
+					"textures/02_-_Default1noCulling.JPG"
+				],
+				"materials": [
+					{
+						"name": "FrontColorNoCullingID__01_-_Default1noCulli",
+						"color": [
+							0.6038273388475408,
+							0.6038273388475408,
+							0.6038273388475408
+						],
+						"specular": [
+							0.023227824218689137,
+							0.023227824218689137,
+							0.023227824218689137
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 154.901961,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/01_-_Default1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "_02_-_Default1noCulli__02_-_Default1noCulli",
+						"color": [
+							0.36724646819968176,
+							0.36724646819968176,
+							0.36724646819968176
+						],
+						"specular": [
+							0.023227824218689137,
+							0.023227824218689137,
+							0.023227824218689137
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 154.901961,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/02_-_Default1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "_01_-_Default1noCulli__01_-_Default1noCulli",
+						"color": [
+							0.36724646819968176,
+							0.36724646819968176,
+							0.36724646819968176
+						],
+						"specular": [
+							0.023227824218689137,
+							0.023227824218689137,
+							0.023227824218689137
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 154.901961,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/01_-_Default1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "FrontColorNoCullingID__03_-_Default1noCulli",
+						"color": [
+							0.6038273388475408,
+							0.6038273388475408,
+							0.6038273388475408
+						],
+						"specular": [
+							0.023227824218689137,
+							0.023227824218689137,
+							0.023227824218689137
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 154.901961,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/03_-_Default1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "_03_-_Default1noCulli__03_-_Default1noCulli",
+						"color": [
+							0.36724646819968176,
+							0.36724646819968176,
+							0.36724646819968176
+						],
+						"specular": [
+							0.023227824218689137,
+							0.023227824218689137,
+							0.023227824218689137
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 154.901961,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/03_-_Default1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "FrontColorNoCullingID__02_-_Default1noCulli",
+						"color": [
+							0.6038273388475408,
+							0.6038273388475408,
+							0.6038273388475408
+						],
+						"specular": [
+							0.023227824218689137,
+							0.023227824218689137,
+							0.023227824218689137
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 154.901961,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/02_-_Default1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					}
+				]
+			},
+			"obj/male02/male02.mtl": {
+				"urls": [
+					"textures/01_-_Default1noCulling.JPG",
+					"textures/male-02-1noCulling.JPG",
+					"textures/male-02-1noCulling.JPG",
+					"textures/orig_02_-_Defaul1noCulling.JPG",
+					"textures/orig_02_-_Defaul1noCulling.JPG"
+				],
+				"materials": [
+					{
+						"name": "_01_-_Default1noCulli__01_-_Default1noCulli",
+						"color": [
+							0.36724646819968176,
+							0.36724646819968176,
+							0.36724646819968176
+						],
+						"specular": [
+							0.003935939502123245,
+							0.003935939502123245,
+							0.003935939502123245
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/01_-_Default1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "FrontColorNoCullingID_male-02-1noCulling.JP",
+						"color": [
+							0.6038273388475408,
+							0.6038273388475408,
+							0.6038273388475408
+						],
+						"specular": [
+							0.003935939502123245,
+							0.003935939502123245,
+							0.003935939502123245
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/male-02-1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "male-02-1noCullingID_male-02-1noCulling.JP",
+						"color": [
+							0.36724646819968176,
+							0.36724646819968176,
+							0.36724646819968176
+						],
+						"specular": [
+							0.003935939502123245,
+							0.003935939502123245,
+							0.003935939502123245
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/male-02-1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "orig_02_-_Defaul1noCu_orig_02_-_Defaul1noCu",
+						"color": [
+							0.36724646819968176,
+							0.36724646819968176,
+							0.36724646819968176
+						],
+						"specular": [
+							0.003935939502123245,
+							0.003935939502123245,
+							0.003935939502123245
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/orig_02_-_Defaul1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "FrontColorNoCullingID_orig_02_-_Defaul1noCu",
+						"color": [
+							0.6038273388475408,
+							0.6038273388475408,
+							0.6038273388475408
+						],
+						"specular": [
+							0.003935939502123245,
+							0.003935939502123245,
+							0.003935939502123245
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/orig_02_-_Defaul1noCulling.JPG",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					}
+				]
+			},
+			"obj/walt/WaltHead.mtl": {
+				"urls": [],
+				"materials": [
+					{
+						"name": "lambert2SG.001",
+						"color": [
+							0.36724646819968176,
+							0.36724646819968176,
+							0.36724646819968176
+						],
+						"specular": [
+							0.050876088164650994,
+							0.050876088164650994,
+							0.050876088164650994
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 92.156863,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					}
+				]
+			}
+		},
+		"synthetic": {
+			"colors": {
+				"text": "# c\nKd 1 0 0\nnewmtl a\nKa 1 1 1\nKd 0.5 0.25 1\r\nKs 0.1\t0.2  0.3\nKe 0 1 0\nNs 96.5\nillum 2\nd 1\n\n  newmtl b c \nKD .8 .8 .8\nd 0.5\nTr 0.25\nnewmtl d\nTr 0\n",
+				"urls": [],
+				"materials": [
+					{
+						"name": "a",
+						"color": [
+							0.2140411404715882,
+							0.050876088164650994,
+							1
+						],
+						"specular": [
+							0.01002282557165656,
+							0.033104766565152086,
+							0.07323895587043372
+						],
+						"emissive": [
+							0,
+							1,
+							0
+						],
+						"shininess": 96.5,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "b c",
+						"color": [
+							0.6038273388475408,
+							0.6038273388475408,
+							0.6038273388475408
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 0.75,
+						"transparent": true,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "d",
+						"color": [
+							1,
+							1,
+							1
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					}
+				]
+			},
+			"maps": {
+				"text": "newmtl a\nmap_Kd wood grain.png\nmap_Kd second.png\nmap_Ks -s 2 3 1 s.png\nmap_Ke -o 0.5 0.25 0 -s 4 5 6 e.png\nnorm n.png\nbump -bm 0.3 b.png\nmap_bump -bm 9 other.png\ndisp -mm 0.1 2 d.png\nmap_d d.png\nmap_unknown x.png\nmap_Kd\n",
+				"urls": [
+					"textures/s.png",
+					"textures/e.png",
+					"textures/n.png",
+					"textures/b.png",
+					"textures/d.png",
+					"textures/d.png"
+				],
+				"materials": [
+					{
+						"name": "a",
+						"color": [
+							1,
+							1,
+							1
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": true,
+						"side": 0,
+						"bumpScale": 0.3,
+						"displacementScale": 2,
+						"displacementBias": 0.1,
+						"maps": {
+							"map": null,
+							"specularMap": {
+								"url": "textures/s.png",
+								"repeat": [
+									2,
+									3
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": ""
+							},
+							"emissiveMap": {
+								"url": "textures/e.png",
+								"repeat": [
+									4,
+									5
+								],
+								"offset": [
+									0.5,
+									0.25
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": "srgb"
+							},
+							"normalMap": {
+								"url": "textures/n.png",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": ""
+							},
+							"bumpMap": {
+								"url": "textures/b.png",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": ""
+							},
+							"displacementMap": {
+								"url": "textures/d.png",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": ""
+							},
+							"alphaMap": {
+								"url": "textures/d.png",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1000,
+									1000
+								],
+								"colorSpace": ""
+							}
+						}
+					}
+				]
+			},
+			"order": {
+				"text": "newmtl z\nKd 1 0 0\nnewmtl 10\nnewmtl 2\nnewmtl 02\nnewmtl a\nnewmtl z\nKs 0 0 0\n",
+				"urls": [],
+				"materials": [
+					{
+						"name": "2",
+						"color": [
+							1,
+							1,
+							1
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "10",
+						"color": [
+							1,
+							1,
+							1
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "z",
+						"color": [
+							1,
+							1,
+							1
+						],
+						"specular": [
+							0,
+							0,
+							0
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "02",
+						"color": [
+							1,
+							1,
+							1
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "a",
+						"color": [
+							1,
+							1,
+							1
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					}
+				]
+			},
+			"overwritten": {
+				"text": "newmtl a\nTr 0.5\nd 0.75\nTr 0.125\nKd 1 1 1\nKd 0 0 0\n",
+				"urls": [],
+				"materials": [
+					{
+						"name": "a",
+						"color": [
+							0,
+							0,
+							0
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 0.75,
+						"transparent": true,
+						"side": 0,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					}
+				]
+			},
+			"options": {
+				"text": "newmtl a\nKd 255 51 0\nKs 0 0 0\nKe 0 0 0\nTr 0.75\nmap_Kd a.png\nnewmtl b\nTr 1\n",
+				"urls": [
+					"textures/a.png"
+				],
+				"materials": [
+					{
+						"name": "a",
+						"color": [
+							1,
+							0.033104766565152086,
+							0
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 0.75,
+						"transparent": true,
+						"side": 2,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": {
+								"url": "textures/a.png",
+								"repeat": [
+									1,
+									1
+								],
+								"offset": [
+									0,
+									0
+								],
+								"wrap": [
+									1001,
+									1001
+								],
+								"colorSpace": "srgb"
+							},
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					},
+					{
+						"name": "b",
+						"color": [
+							1,
+							1,
+							1
+						],
+						"specular": [
+							0.005605391621829107,
+							0.005605391621829107,
+							0.005605391621829107
+						],
+						"emissive": [
+							0,
+							0,
+							0
+						],
+						"shininess": 30,
+						"opacity": 1,
+						"transparent": false,
+						"side": 2,
+						"bumpScale": 1,
+						"displacementScale": 1,
+						"displacementBias": 0,
+						"maps": {
+							"map": null,
+							"specularMap": null,
+							"emissiveMap": null,
+							"normalMap": null,
+							"bumpMap": null,
+							"displacementMap": null,
+							"alphaMap": null
+						}
+					}
+				]
+			}
+		}
+	}
+}

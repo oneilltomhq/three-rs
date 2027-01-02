@@ -26,9 +26,11 @@
 //!     .unwrap();
 //! ```
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use super::hdr_loader::{HdrData, HdrLoader};
+use super::loader::LoaderSettings;
+use super::LoadingManager;
 use crate::error::Error;
 use crate::math::ColorSpace;
 use crate::textures::{CubeTexture, Image, MinFilter, TextureFilter, TextureType};
@@ -36,8 +38,7 @@ use crate::textures::{CubeTexture, Image, MinFilter, TextureFilter, TextureType}
 /// `new HDRCubeTextureLoader()`.
 #[derive(Debug, Clone)]
 pub struct HdrCubeTextureLoader {
-    /// `Loader.path`, prefixed to every url.
-    path: PathBuf,
+    pub(super) settings: LoaderSettings,
     texture_type: TextureType,
 }
 
@@ -51,14 +52,20 @@ impl HdrCubeTextureLoader {
     /// `new HDRCubeTextureLoader()` — `type = HalfFloatType`.
     pub fn new() -> Self {
         Self {
-            path: PathBuf::new(),
+            settings: LoaderSettings::default(),
             texture_type: TextureType::HalfFloat,
         }
     }
 
+    /// `loader.manager = manager`: each face is an item of it.
+    pub fn set_manager(mut self, manager: LoadingManager) -> Self {
+        self.settings.manager = manager;
+        self
+    }
+
     /// `loader.setPath( path )`.
     pub fn set_path<P: AsRef<Path>>(mut self, path: P) -> Self {
-        self.path = path.as_ref().to_path_buf();
+        self.settings.path = path.as_ref().to_path_buf();
         self
     }
 
@@ -90,9 +97,9 @@ impl HdrCubeTextureLoader {
 
         let mut images = Vec::with_capacity(6);
         for url in urls.iter() {
-            let path = self.path.join(url.as_ref());
-            let bytes = crate::io::read(&path)?;
-            let tex_data = loader.parse(&bytes)?;
+            let tex_data = self
+                .settings
+                .load_with(url.as_ref(), |_, bytes| loader.parse(&bytes))?;
 
             // `new DataTexture( texData.data, texData.width, texData.height )`.
             let image = match &tex_data.data {

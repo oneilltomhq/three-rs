@@ -12,37 +12,31 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::rc::Rc;
 
+use super::loader::{parse_json, LoaderSettings};
 use crate::core::{
     ArrayKind, BufferAttribute, BufferGeometry, Index, InterleavedBuffer, TypedArray,
 };
 use crate::error::Error;
 
 /// three.js' `BufferGeometryLoader`.
-pub struct BufferGeometryLoader;
-
-impl Default for BufferGeometryLoader {
-    fn default() -> Self {
-        Self::new()
-    }
+#[derive(Debug, Clone, Default)]
+pub struct BufferGeometryLoader {
+    pub(super) settings: LoaderSettings,
 }
 
 impl BufferGeometryLoader {
-    /// A loader with no state — `new BufferGeometryLoader()`.
+    /// `new BufferGeometryLoader()`.
     pub fn new() -> Self {
-        Self
+        Self::default()
     }
 
     /// `loader.load( url, onLoad )` — synchronous here, since the harness
     /// renders a single frame once loading has settled.
     pub fn load(&self, path: impl AsRef<Path>) -> Result<BufferGeometry, Error> {
-        let path = path.as_ref();
-        let text = crate::io::read_to_string(path)?;
-        let json: serde_json::Value =
-            serde_json::from_str(&text).map_err(|source| Error::Json {
-                path: Some(path.to_path_buf()),
-                source,
-            })?;
-        self.parse(&json)
+        self.settings.load_with(path.as_ref(), |path, bytes| {
+            let json = parse_json(path, &bytes)?;
+            self.parse(&json)
+        })
     }
 
     /// `BufferGeometryLoader.parse( json )`.

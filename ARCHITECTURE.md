@@ -140,8 +140,10 @@ until the generated WGSL and the frame both match.
 
 - `src/addons/`: ports of three.js' `examples/jsm/`, kept in the crate so the
   e2e harness stays one test binary.
-- `src/loaders/`: PNG, JPEG, GIF, WebP, KTX2, HDR, UltraHDR and glTF with
-  Draco and meshopt.
+- `src/loaders/`: PNG, JPEG, GIF, WebP, KTX2, HDR, UltraHDR, glTF with
+  Draco and meshopt, and the text mesh formats (OBJ and MTL, STL, PLY, XYZ,
+  G-code). `loader.rs` is what they share: the `Loader` trait and the read
+  through the `LoadingManager` and `Cache`.
   They read bytes only through `src/io.rs`, which a browser build fills from
   memory.
 - `sdf-text/`: signed-distance-field text and `BatchedText`, a workspace crate

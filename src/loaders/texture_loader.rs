@@ -14,22 +14,20 @@
 
 use std::path::Path;
 
+use super::loader::LoaderSettings;
 use crate::error::Error;
 use crate::textures::Texture;
 
 /// three.js' `TextureLoader`.
-pub struct TextureLoader;
-
-impl Default for TextureLoader {
-    fn default() -> Self {
-        Self::new()
-    }
+#[derive(Debug, Clone, Default)]
+pub struct TextureLoader {
+    pub(super) settings: LoaderSettings,
 }
 
 impl TextureLoader {
-    /// A loader with no state — `new TextureLoader()`.
+    /// `new TextureLoader()`.
     pub fn new() -> Self {
-        Self
+        Self::default()
     }
 
     /// `new TextureLoader().load( url )`. The loader leaves every `Texture`
@@ -39,11 +37,11 @@ impl TextureLoader {
     /// `uv_grid_opengl.jpg` is sampled as raw bytes and no sRGB decode
     /// happens in the shader).
     pub fn load<P: AsRef<Path>>(&self, url: P) -> Result<Texture, Error> {
-        let path = url.as_ref();
-        let bytes = crate::io::read(path)?;
-        // `ImageLoader` gives the bytes to the browser, which picks the decoder
-        // from the sniffed type and not from the extension.
-        let image = decode_image(path, &bytes)?;
+        let image = self.settings.load_with(url.as_ref(), |path, bytes| {
+            // `ImageLoader` gives the bytes to the browser, which picks the decoder
+            // from the sniffed type and not from the extension.
+            decode_image(path, &bytes)
+        })?;
         Ok(Texture::new(image.width, image.height, Some(image.data)))
     }
 

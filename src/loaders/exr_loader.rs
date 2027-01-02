@@ -18,6 +18,7 @@
 use std::path::Path;
 
 use super::hdr_loader::HdrData;
+use super::loader::LoaderSettings;
 use crate::error::Error;
 use crate::extras::{from_half_float, to_half_float};
 use crate::math::ColorSpace;
@@ -46,6 +47,7 @@ pub struct ExrTexData {
 /// `new EXRLoader()`.
 #[derive(Debug, Clone)]
 pub struct ExrLoader {
+    pub(super) settings: LoaderSettings,
     texture_type: TextureType,
 }
 
@@ -59,6 +61,7 @@ impl ExrLoader {
     /// `new EXRLoader()` — `type = HalfFloatType`.
     pub fn new() -> Self {
         Self {
+            settings: LoaderSettings::default(),
             texture_type: TextureType::HalfFloat,
         }
     }
@@ -85,12 +88,13 @@ impl ExrLoader {
     /// `DataTextureLoader` builds from `parse()`'s result: linear colour,
     /// `LinearFilter` on both, no mip chain and `flipY = false`.
     pub fn load<P: AsRef<Path>>(&self, path: P) -> Result<Texture, Error> {
-        let bytes = crate::io::read(path.as_ref())?;
         let ExrTexData {
             width,
             height,
             data,
-        } = self.parse(&bytes)?;
+        } = self
+            .settings
+            .load_with(path.as_ref(), |_, bytes| self.parse(&bytes))?;
 
         let texture = match &data {
             HdrData::HalfFloat(data) => Texture::data_rgba16float(width, height, data),

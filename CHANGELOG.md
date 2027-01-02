@@ -6,6 +6,29 @@ have their own sections after the release they ship with. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- `loaders::Loader`, the trait every loader of one file implements:
+  `with_manager`, `set_manager`, `set_path`, `set_resource_path` and `load`.
+  With it `LoadingManager` (callbacks, URL modifier, texture handlers),
+  `default_loading_manager()`, `Cache` and `loader_utils`. `CubeTextureLoader`
+  and `HdrCubeTextureLoader` have a `set_manager` of their own; `GltfLoader`
+  takes no manager yet.
+- `MtlLoader`, `StlLoader`, `XyzLoader` and `GcodeLoader`.
+- `ObjLoader` reads lines, points and point clouds, and takes an MTL file's
+  materials with `set_materials`.
+- `Error::Parse`, for a file a loader without a variant of its own rejects.
+
+### Changed
+
+- Breaking: the loaders hold a `LoaderSettings`, so `TextureLoader`,
+  `FileLoader`, `FontLoader`, `BufferGeometryLoader`, `ObjLoader` and
+  `FbxLoader` are made with `new()` rather than by their bare name,
+  `LutImageLoader` and `ObjectLoader` with `new()` and a field assignment
+  rather than a struct literal, and `FileLoader` is no longer `Copy`.
+- A JSON file that is not UTF-8 is an `Error::Json`, where it was an
+  `Error::Io`.
+
 ## [0.5.0] - 2026-12-30
 
 Ships with `sdf-text` 0.5.0 and `three-rs-controls` 0.5.0; their sections

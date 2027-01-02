@@ -13,7 +13,7 @@
 // Besides `models/obj/tree.obj` (the outline page's model), a handful of
 // synthetic inputs pin down the quirks the port reproduces: n-gon fans,
 // missing normals and uvs, negative and out-of-range indices, vertex colours,
-// `o` / `g` / `usemtl` / `s` bookkeeping, CRLF and `\` continuations, and
+// `o` / `g` / `usemtl` / `s` bookkeeping, lines, points and point clouds, CRLF and `\` continuations, and
 // malformed numbers. Each attribute is recorded as its count plus an FNV-1a-64
 // over its `Float32Array` bytes and its first values as bit patterns, so NaN
 // survives JSON.
@@ -31,6 +31,10 @@ const patched = path.join( tmp, 'OBJLoader.mjs' );
 fs.writeFileSync( patched, fs.readFileSync( path.join( THREE, 'examples/jsm/loaders/OBJLoader.js' ), 'utf8' )
 	.replace( "from 'three'", `from '${ build }'` ) );
 const { OBJLoader } = await import( pathToFileURL( patched ).href );
+const patchedMtl = path.join( tmp, 'MTLLoader.mjs' );
+fs.writeFileSync( patchedMtl, fs.readFileSync( path.join( THREE, 'examples/jsm/loaders/MTLLoader.js' ), 'utf8' )
+	.replace( "from 'three'", `from '${ build }'` ) );
+const { MTLLoader } = await import( pathToFileURL( patchedMtl ).href );
 
 // `console.warn` for skipped lines is noise here.
 console.warn = () => {};
@@ -46,9 +50,11 @@ function fnv1a64( bytes ) {
 
 }
 
-function describe( text, label ) {
+function describe( text, label, mtl ) {
 
-	const group = new OBJLoader().parse( text );
+	const loader = new OBJLoader();
+	if ( mtl !== undefined ) loader.setMaterials( new MTLLoader().parse( mtl, '' ) );
+	const group = loader.parse( text );
 	return {
 		materialLibraries: group.materialLibraries,
 		meshes: group.children.map( ( mesh ) => {
@@ -86,7 +92,7 @@ function describe( text, label ) {
 				name: mesh.name,
 				attributes,
 				groups: geometry.groups.map( ( g ) => [ g.start, g.count, g.materialIndex ] ),
-				materials: materials.map( ( m ) => ( { name: m.name, flatShading: m.flatShading, vertexColors: m.vertexColors } ) ),
+				materials: materials.map( ( m ) => ( { name: m.name, flatShading: m.flatShading, vertexColors: m.vertexColors, color: m.color.toArray(), opacity: m.opacity, transparent: m.transparent, side: m.side, size: m.size, sizeAttenuation: m.sizeAttenuation } ) ),
 			};
 
 		} ),
@@ -102,12 +108,30 @@ const synthetic = {
 	objects_and_materials: '# comment\nmtllib a.mtl\nmtllib b c.mtl\no first\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl red\nf 1 2 3\nusemtl blue\ns off\nf 1 2 3\nf 3 2 1\ng second\nf 1 2 3\nusemtl green\ns 1\nf 2 3 1\ng empty\no\nusemtl tail\nf 1 2 3\n',
 	crlf_and_continuation: 'v 0 0 0\r\nv 1 \\\n0 0\r\nv 0 1 0\r\n  \tf 1 2 3\r\n',
 	malformed_numbers: 'v 1e1 .5 -x\nv 1.5.5 2abc +3\nv Infinity -Infinity 0\nf 1 2 3\nusemap foo\n\0\ns\n',
+	lines: 'v 0 0 0 1 0 0\nv 1 0 0 0 1 0\nv 0 1 0 0 0 1\nvt 0 1\nvt 1 0\no wire\ns off\nl 1 2 3\nl -1 -2\nl 1/1 2/2 3\nl 1/ 2/1\nl 9 1\nl 1\n',
+	points: 'v 0 0 0 1 0 0\nv 1 0 0\nv 0 1 0 0 0 1\no dots\np 1 2\np -1 7\np\n',
+	faces_then_line: 'v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 1\nf 1/1 2/1 3/1\nl 1 2\no mesh again\nl 1 2\nf 1 2 3\n',
+	point_cloud: 'v 0 0 0\nv 1 2 3\n',
+	point_cloud_colors: 'v 0 0 0 1 0.5 0\nv 1 2 3\nv 4 5 6 0 0 1\n',
+	point_cloud_late_colors: 'v 0 0 0\nv 4 5 6 0 0 1\n',
 	usemtl_before_faces: 'v 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl a\nusemtl b\nf 1 2 3\n',
+};
+
+// `setMaterials()`: a mesh takes the MTL material as it is, lines and points
+// what a simpler material can hold of it.
+const MTL = 'newmtl red\nKd 1 0.2 0\nd 0.5\nnewmtl blue\nKd 0 0 1\n';
+const VERTICES = 'v 0 0 0 1 0 0\nv 1 0 0 0 1 0\nv 0 1 0 0 0 1\n';
+const withMaterials = {
+	mesh: VERTICES + 'usemtl red\ns off\nf 1 2 3\nusemtl blue\nf 1 2 3\nusemtl missing\nf 3 2 1\n',
+	no_usemtl: VERTICES + 'f 1 2 3\n',
+	line: VERTICES + 'usemtl red\nl 1 2\n',
+	points: VERTICES + 'usemtl red\np 1 2\n',
 };
 
 const oracle = {
 	tree: describe( fs.readFileSync( path.join( THREE, 'examples/models/obj/tree.obj' ), 'utf8' ) ),
 	synthetic: Object.fromEntries( Object.entries( synthetic ).map( ( [ name, text ] ) => [ name, { text, ...describe( text, name ) } ] ) ),
+	materials: Object.fromEntries( Object.entries( withMaterials ).map( ( [ name, text ] ) => [ name, { text, mtl: MTL, ...describe( text, name, MTL ) } ] ) ),
 };
 
 fs.writeFileSync( new URL( './oracle.json', import.meta.url ), JSON.stringify( oracle, null, '\t' ) + '\n' );

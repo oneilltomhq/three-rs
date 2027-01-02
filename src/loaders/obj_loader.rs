@@ -1,7 +1,5 @@
 //! Port of `three.js/examples/jsm/loaders/OBJLoader.js` — the Wavefront OBJ
-//! mesh format, as far as `webgpu_postprocessing_outline` loads
-//! `models/obj/tree.obj` with it, plus the parts of the face grammar every OBJ
-//! file uses.
+//! mesh format.
 //!
 //! Ported: `ParserState` and `parse()` for `v` (with the optional
 //! `v x y z r g b` vertex colour, converted from sRGB as `Color.setRGB( …,
@@ -9,7 +7,9 @@
 //! from the first vertex; `v`, `v/vt`, `v//vn` and `v/vt/vn`, negative
 //! indices counting back from the end), `o` / `g`, `s`, `usemtl` (one geometry
 //! group and one material per run, `Mesh.material` an array when there is more
-//! than one), `mtllib` (recorded in [`Obj::material_libraries`]), `usemap` and
+//! than one), `l` and `p` (a `LineSegments` and a `Points`), a file of nothing
+//! but vertices (one `Points`), [`ObjLoader::set_materials`] with what an
+//! [`MtlLoader`](super::MtlLoader) made, `mtllib` (recorded in [`Obj::material_libraries`]), `usemap` and
 //! comments, CRLF line ends and `\` continuations. Upstream's quirks are kept:
 //!
 //! - every face vertex is its own vertex — the geometry is never indexed;
@@ -26,37 +26,35 @@
 //!
 //! Not ported:
 //!
-//! - `l` (line) and `p` (point) elements, and the "only vertices, no faces"
-//!   point-cloud fallback: both build `LineSegments` / `Points`, and loading a
-//!   file with either is an [`Error::UnsupportedFormat`] rather than a silent
-//!   skip;
-//! - `setMaterials( MTLLoader.MaterialCreator )` — there is no `MTLLoader`, so
-//!   `usemtl` names only ever create default materials;
+//! - an object of lines or points with more than one material, which is an
+//!   [`Error::UnsupportedFormat`]: [`Line`](crate::objects::Line) and
+//!   [`Points`] hold one material each;
 //! - `material.name = sourceMaterial.name`: the port's `Material.name` is a
 //!   `&'static str`, so the `usemtl` name is not carried onto the material;
 //! - the per-hash material cache: three hands two objects with the same
 //!   `usemtl`, smoothing and colour flag one shared material instance, while
 //!   here each mesh gets its own (equal) copy;
 //! - `console.warn` for `usemap` and unexpected lines, which are skipped
-//!   silently;
-//! - `Loader`'s `manager`, `path`, `requestHeader` and `withCredentials`, and
-//!   the callback-style `load()` — this one is synchronous.
+//!   silently.
 //!
-//! `tests/loaders_obj.rs` checks the parse of `tree.obj` and of the face and
-//! index grammar.
+//! `tests/loaders_obj.rs` checks the parse of `tree.obj` and of the element
+//! and index grammar.
 
 use std::path::Path;
 use std::rc::Rc;
 
+use super::loader::{decode_text, LoaderSettings};
+use super::MaterialCreator;
 use crate::core::{BufferAttribute, BufferGeometry, ObjectRef};
 use crate::error::Error;
 use crate::materials::MeshBasicNodeMaterial;
 use crate::math::{Color, ColorSpace, Vector3};
-use crate::objects::{Group, Mesh};
+use crate::objects::{Group, LineSegments, Mesh, Points};
 
 /// `OBJLoader.parse()`'s return value: the `Group` and what three hangs on it.
 pub struct Obj {
-    /// The `Group` holding one `Mesh` per object (`o` / `g`) that had faces.
+    /// The `Group` holding one `Mesh`, `LineSegments` or `Points` per object
+    /// (`o` / `g`) that had elements.
     pub group: ObjectRef,
     /// `container.materialLibraries`: every `mtllib` reference, in order.
     pub material_libraries: Vec<String>,
@@ -64,7 +62,20 @@ pub struct Obj {
 
 /// `new OBJLoader()`.
 #[derive(Debug, Clone, Default)]
-pub struct ObjLoader;
+pub struct ObjLoader {
+    pub(super) settings: LoaderSettings,
+    /// `loader.materials`.
+    materials: Option<MaterialCreator>,
+}
+
+/// `geometry.type`: the last kind of element the object had decides what the
+/// whole of it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ObjectKind {
+    Mesh,
+    Line,
+    Points,
+}
 
 /// A `startMaterial()` record.
 #[derive(Debug, Clone)]
@@ -98,6 +109,7 @@ impl MaterialRecord {
 struct ObjectRecord {
     name: String,
     from_declaration: bool,
+    kind: ObjectKind,
     vertices: Vec<f64>,
     normals: Vec<f64>,
     colors: Vec<f64>,
@@ -112,6 +124,7 @@ impl ObjectRecord {
         Self {
             name: name.to_string(),
             from_declaration,
+            kind: ObjectKind::Mesh,
             vertices: Vec::new(),
             normals: Vec::new(),
             colors: Vec::new(),
@@ -285,6 +298,55 @@ impl ParserState {
         index * stride as f64
     }
 
+    /// `addVertexPoint( a )` / `addVertexLine( a )`, and each corner of
+    /// `addVertex( a, b, c )`.
+    fn add_vertex(&mut self, i: f64) {
+        let vertex = [0.0, 1.0, 2.0].map(|k| at(&self.vertices, i + k));
+        self.object().vertices.extend(vertex);
+    }
+
+    /// Each corner of `addColor( a, b, c )`: nothing where its colour is not
+    /// defined.
+    fn add_color(&mut self, i: f64) {
+        let defined = |j: f64| {
+            (j.fract() == 0.0 && j >= 0.0)
+                .then(|| self.colors.get(j as usize).copied().flatten())
+                .flatten()
+        };
+        if defined(i).is_some() {
+            let rgb = [0.0, 1.0, 2.0].map(|k| defined(i + k).unwrap_or(f64::NAN));
+            self.object().colors.extend(rgb);
+        }
+    }
+
+    /// `addPointGeometry( vertices )`.
+    fn add_point_geometry(&mut self, vertices: &[&str]) {
+        self.object().kind = ObjectKind::Points;
+        let v_len = self.vertices.len();
+        for vertex in vertices {
+            let i = Self::parse_index(Some(vertex), v_len, 3);
+            self.add_vertex(i);
+            self.add_color(i);
+        }
+    }
+
+    /// `addLineGeometry( vertices, uvs )`: a polyline, as pairs of vertices.
+    /// Upstream gives a line neither its vertex colours nor, since only a face
+    /// sets `hasUVIndices`, a `uv` attribute.
+    fn add_line_geometry(&mut self, vertices: &[&str], uvs: &[Option<&str>]) {
+        self.object().kind = ObjectKind::Line;
+        let v_len = self.vertices.len();
+        for vertex in vertices.windows(2).flatten() {
+            self.add_vertex(Self::parse_index(Some(vertex), v_len, 3));
+        }
+        let uv_len = self.uvs.len();
+        for uv in uvs.windows(2).flatten() {
+            let i = Self::parse_index(*uv, uv_len, 2);
+            let uv = [0.0, 1.0].map(|k| at(&self.uvs, i + k));
+            self.object().uvs.extend(uv);
+        }
+    }
+
     /// `addFace( a, b, c, ua, ub, uc, na, nb, nc )`.
     fn add_face(&mut self, v: [&[&str]; 3]) {
         fn part<'a>(vertex: &[&'a str], i: usize) -> Option<&'a str> {
@@ -297,24 +359,11 @@ impl ParserState {
 
         // `addVertex( ia, ib, ic )`.
         for i in [ia, ib, ic] {
-            for k in 0..3 {
-                let value = at(&self.vertices, i + k as f64);
-                self.objects.last_mut().unwrap().vertices.push(value);
-            }
+            self.add_vertex(i);
         }
         // `addColor( ia, ib, ic )`: only corners whose colour is defined.
         for i in [ia, ib, ic] {
-            let defined = |j: f64| {
-                (j.fract() == 0.0 && j >= 0.0)
-                    .then(|| self.colors.get(j as usize).copied().flatten())
-                    .flatten()
-            };
-            if defined(i).is_some() {
-                let rgb: Vec<f64> = (0..3)
-                    .map(|k| defined(i + k as f64).unwrap_or(f64::NAN))
-                    .collect();
-                self.object().colors.extend(rgb);
-            }
+            self.add_color(i);
         }
 
         // normals
@@ -494,13 +543,21 @@ fn object_name(line: &str) -> Option<String> {
 impl ObjLoader {
     /// `new OBJLoader()`.
     pub fn new() -> Self {
-        Self
+        Self::default()
     }
 
     /// `loader.loadAsync( url )`, synchronously.
     pub fn load<P: AsRef<Path>>(&self, path: P) -> Result<Obj, Error> {
-        let bytes = crate::io::read(path.as_ref())?;
-        self.parse(&String::from_utf8_lossy(&bytes))
+        self.settings
+            .load_with(path.as_ref(), |_, bytes| self.parse(&decode_text(&bytes)))
+    }
+
+    /// `loader.setMaterials( materials )`: what each `usemtl` name stands for,
+    /// from an [`MtlLoader`](super::MtlLoader). Without it, or for a name it
+    /// does not have, a material is three's default.
+    pub fn set_materials(&mut self, materials: MaterialCreator) -> &mut Self {
+        self.materials = Some(materials);
+        self
     }
 
     /// `loader.parse( text )`.
@@ -558,18 +615,27 @@ impl ObjLoader {
                 for j in 1..face_vertices.len().saturating_sub(1) {
                     state.add_face([&face_vertices[0], &face_vertices[j], &face_vertices[j + 1]]);
                 }
-            } else if line_first_char == 'l' || line_first_char == 'p' {
-                return Err(Error::UnsupportedFormat {
-                    what: "OBJ element",
-                    value: format!(
-                        "'{line_first_char}' ({}; only faces are ported)",
-                        if line_first_char == 'l' {
-                            "LineSegments"
-                        } else {
-                            "Points"
+            } else if line_first_char == 'l' {
+                let line_parts = split_whitespace_runs(line[1..].trim_matches(is_js_whitespace));
+                if line.contains('/') {
+                    let mut vertices = Vec::new();
+                    let mut uvs = Vec::new();
+                    for part in line_parts {
+                        let mut indices = part.split('/');
+                        vertices.extend(indices.next().filter(|index| !index.is_empty()));
+                        // `undefined !== ''`: a missing index is kept.
+                        let uv = indices.next();
+                        if uv != Some("") {
+                            uvs.push(uv);
                         }
-                    ),
-                });
+                    }
+                    state.add_line_geometry(&vertices, &uvs);
+                } else {
+                    state.add_line_geometry(&line_parts, &[]);
+                }
+            } else if line_first_char == 'p' {
+                let line_data = line[1..].trim_matches(is_js_whitespace);
+                state.add_point_geometry(&split_whitespace_runs(line_data));
             } else if let Some(name) = object_name(line) {
                 // o object_name
                 // or
@@ -614,11 +680,19 @@ impl ObjLoader {
 
         let has_primitives = !(state.objects.len() == 1 && state.objects[0].vertices.is_empty());
         if !has_primitives {
+            // if there is only the default parser state object with no geometry
+            // data, interpret data as point cloud
             if !state.vertices.is_empty() {
-                return Err(Error::UnsupportedFormat {
-                    what: "OBJ content",
-                    value: "vertices with no faces (a Points cloud; only faces are ported)".into(),
-                });
+                let mut material = points_material(1.0);
+                let mut geometry = BufferGeometry::new();
+                geometry.set_attribute("position", BufferAttribute::new(f32s(&state.vertices), 3));
+                if state.colors[0].is_some() {
+                    let colors: Vec<f64> =
+                        state.colors.iter().map(|c| c.unwrap_or(f64::NAN)).collect();
+                    geometry.set_attribute("color", BufferAttribute::new(f32s(&colors), 3));
+                    material.vertex_colors = true;
+                }
+                container.add(&Points::new(Rc::new(geometry), material));
             }
             return Ok(Obj {
                 group: container,
@@ -632,7 +706,6 @@ impl ObjLoader {
                 continue;
             }
 
-            let f32s = |values: &[f64]| values.iter().map(|&v| v as f32).collect::<Vec<f32>>();
             let mut geometry = BufferGeometry::new();
             geometry.set_attribute("position", BufferAttribute::new(f32s(&object.vertices), 3));
             if !object.normals.is_empty() {
@@ -647,20 +720,32 @@ impl ObjLoader {
             }
 
             // Create materials
-            let created: Vec<MeshBasicNodeMaterial> = object
+            let mut created = object
                 .materials
                 .iter()
-                .map(|source| {
-                    // `new MeshPhongMaterial()`.
-                    let mut material = MeshBasicNodeMaterial::phong(Color::from_hex(0xffffff));
-                    material.flat_shading = !source.smooth;
-                    material.vertex_colors = has_vertex_colors;
-                    material
-                })
-                .collect();
+                .map(|source| self.create_material(source, object.kind, has_vertex_colors))
+                .collect::<Result<Vec<_>, Error>>()?;
 
             // Create mesh
-            let mesh = if created.len() > 1 {
+            let mesh = if object.kind != ObjectKind::Mesh {
+                if created.len() > 1 {
+                    return Err(Error::UnsupportedFormat {
+                        what: "OBJ object",
+                        value: format!(
+                            "{:?} ({:?} with {} materials)",
+                            object.name,
+                            object.kind,
+                            created.len()
+                        ),
+                    });
+                }
+                let material = created.remove(0);
+                if object.kind == ObjectKind::Line {
+                    LineSegments::new(Rc::new(geometry), material)
+                } else {
+                    Points::new(Rc::new(geometry), material)
+                }
+            } else if created.len() > 1 {
                 for (mi, source) in object.materials.iter().enumerate() {
                     geometry.add_group(
                         source.group_start.max(0) as usize,
@@ -680,6 +765,62 @@ impl ObjLoader {
             group: container,
             material_libraries: state.material_libraries,
         })
+    }
+}
+
+fn f32s(values: &[f64]) -> Vec<f32> {
+    values.iter().map(|&v| v as f32).collect()
+}
+
+/// `new PointsMaterial( { size, sizeAttenuation: false } )`. The material is
+/// opaque until it is asked not to be, where a `PointsNodeMaterial` is not.
+fn points_material(size: f64) -> MeshBasicNodeMaterial {
+    let mut material = MeshBasicNodeMaterial::points();
+    material.transparent = false;
+    material.size = size;
+    material.size_attenuation = false;
+    material
+}
+
+impl ObjLoader {
+    /// The body of the "Create materials" loop.
+    fn create_material(
+        &self,
+        source: &MaterialRecord,
+        kind: ObjectKind,
+        vertex_colors: bool,
+    ) -> Result<MeshBasicNodeMaterial, Error> {
+        if let Some(materials) = &self.materials {
+            // A name the MTL file lacks is a default Phong upstream too:
+            // `createMaterial_()` finds no properties to go through.
+            let material = materials.create(&source.name)?;
+            // mtl etc. loaders probably can't create line materials correctly,
+            // copy properties to a line material.
+            let mut simple = match kind {
+                ObjectKind::Mesh => return Ok(material),
+                ObjectKind::Line => MeshBasicNodeMaterial::line(material.color),
+                ObjectKind::Points => MeshBasicNodeMaterial {
+                    color: material.color,
+                    map: material.map.clone(),
+                    ..points_material(10.0)
+                },
+            };
+            // `Material.prototype.copy.call()`: of what it copies, an MTL file
+            // sets these.
+            simple.side = material.side;
+            simple.opacity = material.opacity;
+            simple.transparent = material.transparent;
+            return Ok(simple);
+        }
+
+        let mut material = match kind {
+            ObjectKind::Line => MeshBasicNodeMaterial::line(Color::from_hex(0xffffff)),
+            ObjectKind::Points => points_material(1.0),
+            ObjectKind::Mesh => MeshBasicNodeMaterial::phong(Color::from_hex(0xffffff)),
+        };
+        material.flat_shading = !source.smooth;
+        material.vertex_colors = vertex_colors;
+        Ok(material)
     }
 }
 

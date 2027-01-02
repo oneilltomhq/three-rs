@@ -335,7 +335,8 @@ fn image_strips_match_three_in_chrome() {
         let file = entry["file"].as_str().expect("file");
         let flip = entry["flip"].as_bool().expect("flip");
         let label = format!("{file} flip={flip}");
-        let loader = LutImageLoader { flip };
+        let mut loader = LutImageLoader::new();
+        loader.flip = flip;
         let lut = loader.load(luts_dir().join(file)).expect("the strip loads");
         assert_eq!(
             u64::from(lut.size),
@@ -399,7 +400,8 @@ fn image_strips_longer_than_size_cubed_keep_the_first_size_cubed_texels() {
     let exact = strip(SIZE * SIZE, SIZE, "horizontal_exact.png");
     let long = strip(SIZE * SIZE + SIZE, SIZE, "horizontal_long.png");
     for flip in [false, true] {
-        let loader = LutImageLoader { flip };
+        let mut loader = LutImageLoader::new();
+        loader.flip = flip;
         let want = data(&loader.load(&exact).expect("an exact strip").texture_3d);
         let got = loader.load(&long).expect("a longer strip loads");
         assert_eq!(got.size, SIZE, "flip={flip}: size");

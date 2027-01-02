@@ -14,7 +14,7 @@
 
 use serde_json::Value;
 use three_rs::core::ObjectRef;
-use three_rs::loaders::{Obj, ObjLoader};
+use three_rs::loaders::{MtlLoader, Obj, ObjLoader};
 use three_rs::objects::Payload;
 use three_rs::testing::three_js_dir;
 
@@ -74,12 +74,16 @@ fn check_mesh(case: &str, mesh: &ObjectRef, want: &Value) {
         "{case}: type"
     );
     assert_eq!(object.name, want["name"].as_str().unwrap(), "{case}: name");
-    let Payload::Mesh(m) = &object.payload else {
-        panic!("{case}: not a mesh");
+    let (geometry, materials) = match &object.payload {
+        Payload::Mesh(m) if !m.materials.is_empty() => (&m.geometry, m.materials.as_slice()),
+        Payload::Mesh(m) => (&m.geometry, m.material.as_slice()),
+        Payload::Line(l) => (&l.geometry, l.material.as_slice()),
+        Payload::Points(p) => (&p.geometry, p.material.as_slice()),
+        _ => panic!("{case}: not a mesh, a line or points"),
     };
 
     let attributes = want["attributes"].as_object().unwrap();
-    let names: Vec<&str> = m.geometry.attributes().map(|(name, _)| name).collect();
+    let names: Vec<&str> = geometry.attributes().map(|(name, _)| name).collect();
     let mut want_names: Vec<&str> = attributes.keys().map(String::as_str).collect();
     let mut got_names = names.clone();
     want_names.sort_unstable();
@@ -87,7 +91,7 @@ fn check_mesh(case: &str, mesh: &ObjectRef, want: &Value) {
     assert_eq!(got_names, want_names, "{case}: attribute names");
 
     for (name, want) in attributes {
-        let attribute = m.geometry.get_attribute(name).unwrap();
+        let attribute = geometry.get_attribute(name).unwrap();
         let array = attribute.array();
         let words = array
             .iter()
@@ -114,8 +118,7 @@ fn check_mesh(case: &str, mesh: &ObjectRef, want: &Value) {
         );
     }
 
-    let groups: Vec<[u64; 3]> = m
-        .geometry
+    let groups: Vec<[u64; 3]> = geometry
         .groups
         .iter()
         .map(|g| [g.start as u64, g.count as u64, g.material_index as u64])
@@ -131,32 +134,42 @@ fn check_mesh(case: &str, mesh: &ObjectRef, want: &Value) {
         .collect();
     assert_eq!(groups, want_groups, "{case}: groups");
 
-    let materials: Vec<(bool, bool)> = if m.materials.is_empty() {
-        m.material
-            .iter()
-            .map(|material| (material.flat_shading, material.vertex_colors))
-            .collect()
-    } else {
-        m.materials
-            .iter()
-            .map(|material| (material.flat_shading, material.vertex_colors))
-            .collect()
-    };
-    let want_materials: Vec<(bool, bool)> = want["materials"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|w| {
-            (
-                w["flatShading"].as_bool().unwrap(),
-                w["vertexColors"].as_bool().unwrap(),
-            )
-        })
-        .collect();
-    assert_eq!(
-        materials, want_materials,
-        "{case}: materials (flatShading, vertexColors)"
-    );
+    let want_materials = want["materials"].as_array().unwrap();
+    assert_eq!(materials.len(), want_materials.len(), "{case}: materials");
+    for (m, want) in materials.iter().zip(want_materials) {
+        let got = serde_json::json!({
+            // `Material.name` is not carried over (the loader's module doc).
+            "name": want["name"],
+            "flatShading": m.flat_shading,
+            "vertexColors": m.vertex_colors,
+            "color": m.color.to_array(),
+            "opacity": m.opacity,
+            "transparent": m.transparent,
+            "side": m.side as u8,
+        });
+        for (key, got) in got.as_object().unwrap() {
+            let want = &want[key];
+            // 1 and 1.0 are the same number to JavaScript.
+            let same = match (got.as_f64(), want.as_f64()) {
+                (Some(got), Some(want)) => got == want,
+                // A line or points material has no `flatShading` until it is
+                // given one.
+                _ if want.is_null() => got == false,
+                _ if key == "color" => numbers(got) == numbers(want),
+                _ => got == want,
+            };
+            assert!(same, "{case}: material.{key} is {got}, not {want}");
+        }
+        if let Some(size) = want["size"].as_f64() {
+            assert_eq!(m.size, size, "{case}: material.size");
+            assert_eq!(Some(m.size_attenuation), want["sizeAttenuation"].as_bool());
+        }
+    }
+}
+
+fn numbers(value: &Value) -> Vec<f64> {
+    let values = value.as_array().unwrap().iter();
+    values.map(|v| v.as_f64().unwrap()).collect()
 }
 
 fn check(case: &str, obj: &Obj, want: &Value) {
@@ -197,18 +210,31 @@ fn synthetic_inputs_match_three() {
 }
 
 #[test]
-fn lines_and_points_are_refused() {
-    for text in [
-        "v 0 0 0\nv 1 0 0\nl 1 2\n",
-        "v 0 0 0\np 1\n",
-        "v 0 0 0\nv 1 0 0\n",
-    ] {
-        assert!(
-            ObjLoader::new().parse(text).is_err(),
-            "{text:?} builds LineSegments / Points upstream, which is not ported"
-        );
+fn set_materials_matches_three() {
+    let oracle = oracle();
+    for (case, want) in oracle["materials"].as_object().unwrap() {
+        let materials = MtlLoader::new().parse(want["mtl"].as_str().unwrap(), "");
+        let obj = ObjLoader::new()
+            .set_materials(materials)
+            .parse(want["text"].as_str().unwrap())
+            .unwrap_or_else(|e| panic!("{case}: {e}"));
+        check(case, &obj, want);
     }
-    // No content at all is an empty group, as upstream.
+}
+
+#[test]
+fn a_line_or_points_of_two_materials_is_refused() {
+    for element in ["l 1 2", "p 1 2"] {
+        let text = format!("v 0 0 0\nv 1 0 0\nusemtl a\n{element}\nusemtl b\n{element}\n");
+        assert!(matches!(
+            ObjLoader::new().parse(&text),
+            Err(three_rs::Error::UnsupportedFormat { .. })
+        ));
+    }
+}
+
+#[test]
+fn no_content_is_an_empty_group() {
     let empty = ObjLoader::new().parse("# nothing\n").unwrap();
     assert!(empty.group.children().is_empty());
 }

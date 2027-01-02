@@ -51,6 +51,7 @@ use std::path::Path;
 use basisu::{DecodeFlags, SourceFormat, TargetFormat, Transcoder};
 use ktx2::{ColorPrimaries, Format, SupercompressionScheme, TransferFunction};
 
+use super::loader::LoaderSettings;
 use crate::error::Error;
 use crate::math::ColorSpace;
 use crate::textures::{MinFilter, Mipmap, Texture, TextureFilter};
@@ -104,6 +105,7 @@ impl Ktx2Support {
 /// `KTX2Loader`.
 #[derive(Clone, Debug, Default)]
 pub struct Ktx2Loader {
+    pub(super) settings: LoaderSettings,
     config: Ktx2Support,
 }
 
@@ -308,8 +310,8 @@ impl Ktx2Loader {
 
     /// `loader.load( url, onLoad )`, synchronously.
     pub fn load(&self, url: impl AsRef<Path>) -> Result<Ktx2Texture, Error> {
-        let bytes = crate::io::read(url.as_ref())?;
-        self.parse(&bytes)
+        self.settings
+            .load_with(url.as_ref(), |_, bytes| self.parse(&bytes))
     }
 
     /// `loader.parse( buffer, onLoad )` — `_createTexture( buffer )`.

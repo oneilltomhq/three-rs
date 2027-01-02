@@ -239,8 +239,16 @@ jobs:
             echo "deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $suite main"
           done > "$list"
           apt=(sudo apt-get -q -o "Dir::Etc::sourcelist=$list" -o Dir::Etc::sourceparts=- -o Acquire::Retries=5)
-          "${apt[@]}" update
-          "${apt[@]}" install -y --no-install-recommends --allow-downgrades "mesa-vulkan-drivers=$MESA_VERSION"
+          # snapshot.ubuntu.com answers 5xx for minutes at a time, which apt's
+          # own immediate retries do not outlast.
+          for wait in 30 60 120 240 0; do
+            if "${apt[@]}" --error-on=any update &&
+              "${apt[@]}" install -y --no-install-recommends --allow-downgrades "mesa-vulkan-drivers=$MESA_VERSION"; then
+              exit 0
+            fi
+            sleep "$wait"
+          done
+          exit 1
       - name: Checkout three.js at THREE_JS_REV
         run: |
           git init -q "$THREE_JS_DIR"

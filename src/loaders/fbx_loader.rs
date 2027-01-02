@@ -47,6 +47,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::rc::Rc;
 
+use super::loader::LoaderSettings;
 use super::obj_loader::{is_js_whitespace, parse_float, parse_int};
 use crate::animation::property_binding::sanitize_node_name;
 use crate::core::{BufferAttribute, BufferGeometry, ObjectRef};
@@ -60,7 +61,9 @@ use crate::objects::{Group, Mesh};
 
 /// `new FBXLoader()`.
 #[derive(Debug, Clone, Default)]
-pub struct FbxLoader;
+pub struct FbxLoader {
+    pub(super) settings: LoaderSettings,
+}
 
 fn unsupported(value: impl Into<String>) -> Error {
     Error::UnsupportedFormat {
@@ -1271,12 +1274,13 @@ fn fbx_version(text: &str) -> Option<f64> {
 impl FbxLoader {
     /// `new FBXLoader()`.
     pub fn new() -> Self {
-        Self
+        Self::default()
     }
 
     /// `loader.loadAsync( url )`, synchronously: the scene, a `Group`.
     pub fn load<P: AsRef<Path>>(&self, path: P) -> Result<ObjectRef, Error> {
-        self.parse(&crate::io::read(path.as_ref())?)
+        self.settings
+            .load_with(path.as_ref(), |_, bytes| self.parse(&bytes))
     }
 
     /// `loader.parse( buffer )`.

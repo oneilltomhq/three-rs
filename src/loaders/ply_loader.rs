@@ -40,6 +40,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+use super::loader::LoaderSettings;
 use super::obj_loader::{is_js_whitespace, parse_float, parse_int, split_whitespace_runs};
 use crate::core::{ArrayKind, BufferAttribute, BufferGeometry, TypedArray};
 use crate::error::Error;
@@ -48,6 +49,7 @@ use crate::math::{Color, ColorSpace};
 /// `new PLYLoader()`.
 #[derive(Debug, Clone, Default)]
 pub struct PlyLoader {
+    pub(super) settings: LoaderSettings,
     property_name_mapping: HashMap<String, String>,
     /// In insertion order, as `Object.keys()` gives it.
     custom_property_mapping: Vec<(String, Vec<String>)>,
@@ -342,7 +344,8 @@ impl PlyLoader {
 
     /// `loader.loadAsync( url )`, synchronously.
     pub fn load<P: AsRef<Path>>(&self, path: P) -> Result<BufferGeometry, Error> {
-        self.parse(&crate::io::read(path.as_ref())?)
+        self.settings
+            .load_with(path.as_ref(), |_, bytes| self.parse(&bytes))
     }
 
     /// `loader.parse( arrayBuffer )`.

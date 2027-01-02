@@ -21,6 +21,7 @@
 
 use std::path::Path;
 
+use super::loader::LoaderSettings;
 use crate::error::Error;
 use crate::extras::to_half_float;
 use crate::math::ColorSpace;
@@ -73,6 +74,7 @@ impl HdrData {
 /// `new HDRLoader()`.
 #[derive(Debug, Clone)]
 pub struct HdrLoader {
+    pub(super) settings: LoaderSettings,
     texture_type: TextureType,
 }
 
@@ -86,6 +88,7 @@ impl HdrLoader {
     /// `new HDRLoader()` — `type = HalfFloatType`.
     pub fn new() -> Self {
         Self {
+            settings: LoaderSettings::default(),
             texture_type: TextureType::HalfFloat,
         }
     }
@@ -120,9 +123,9 @@ impl HdrLoader {
     /// the working space carries no transfer function, so nothing is applied on
     /// sample and no colour-space node appears in the generated WGSL.
     pub fn load<P: AsRef<Path>>(&self, path: P) -> Result<Texture, Error> {
-        let path = path.as_ref();
-        let bytes = crate::io::read(path)?;
-        let tex_data = self.parse(&bytes)?;
+        let tex_data = self
+            .settings
+            .load_with(path.as_ref(), |_, bytes| self.parse(&bytes))?;
 
         let texture = match &tex_data.data {
             HdrData::HalfFloat(data) => {

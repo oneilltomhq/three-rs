@@ -35,10 +35,11 @@
 
 use std::path::Path;
 
+use super::loader::LoaderSettings;
 use super::lut_cube_loader::lut_texture;
 use super::texture_loader::decode_image;
 use crate::error::Error;
-use crate::textures::Data3DTexture;
+use crate::textures::{Data3DTexture, Image};
 
 const LOADER: &str = "LUTImageLoader";
 
@@ -55,6 +56,7 @@ pub struct LutImage {
 /// `new LUTImageLoader()`.
 #[derive(Debug, Clone, Default)]
 pub struct LutImageLoader {
+    pub(super) settings: LoaderSettings,
     /// `loader.flip`, `false` by default: whether green runs top to bottom
     /// (Unity URP colour lookup strips) rather than bottom to top (Unreal).
     pub flip: bool,
@@ -71,9 +73,12 @@ impl LutImageLoader {
     /// the first `size³` are dropped, as three's upload never reads them; an
     /// image with fewer is an [`Error::Lut`].
     pub fn load<P: AsRef<Path>>(&self, path: P) -> Result<LutImage, Error> {
-        let path = path.as_ref();
-        let bytes = crate::io::read(path)?;
-        let image = decode_image(path, &bytes)?;
+        self.settings.load_with(path.as_ref(), |path, bytes| {
+            self.parse_image(decode_image(path, &bytes)?)
+        })
+    }
+
+    fn parse_image(&self, image: Image) -> Result<LutImage, Error> {
         let mut data = if image.width < image.height {
             self.image_data(image.width, image.height, &image.data)
         } else {

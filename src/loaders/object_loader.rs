@@ -37,8 +37,9 @@ use std::rc::Rc;
 use serde_json::Value;
 
 use super::gltf_loader::decode_data_uri;
+use super::loader::{parse_json, LoaderSettings};
 use super::texture_loader::decode_image;
-use super::BufferGeometryLoader;
+use super::{BufferGeometryLoader, LoadingManager};
 use crate::core::{BufferGeometry, Object3D, ObjectRef};
 use crate::error::Error;
 use crate::geometries::{box_geometry, plane_geometry, sphere_geometry_full};
@@ -55,8 +56,9 @@ use crate::objects::{Bone, Group, Line, LineSegments, Mesh, Payload, Points, Spr
 use crate::textures::{Image, MinFilter, Texture, TextureFilter, TextureType, Wrapping};
 
 /// three.js' `ObjectLoader`.
-#[derive(Default)]
+#[derive(Debug, Clone, Default)]
 pub struct ObjectLoader {
+    pub(super) settings: LoaderSettings,
     /// `loader.setResourcePath( path )` — the directory image URLs are
     /// relative to. `None` is the directory of the file [`load`](Self::load)
     /// reads.
@@ -83,13 +85,19 @@ impl ObjectLoader {
 
     /// `loader.load( url, onLoad )` — synchronous, images included.
     pub fn load(&self, path: impl AsRef<Path>) -> Result<ObjectRef, Error> {
-        let path = path.as_ref();
-        let text = crate::io::read_to_string(path)?;
-        let json: Value = serde_json::from_str(&text).map_err(|source| Error::Json {
-            path: Some(path.to_path_buf()),
-            source,
-        })?;
+        let url = path.as_ref();
+        self.settings.load_with(url, |path, bytes| {
+            // `( this.path === '' ) ? LoaderUtils.extractUrlBase( url ) :
+            // this.path`
+            let directory = match self.settings.path.as_os_str().is_empty() {
+                true => url.parent().unwrap_or(Path::new("")),
+                false => &self.settings.path,
+            };
+            self.parse_document(&parse_json(path, &bytes)?, directory)
+        })
+    }
 
+    fn parse_document(&self, json: &Value, directory: &Path) -> Result<ObjectRef, Error> {
         // `metadata === undefined || metadata.type === undefined ||
         // metadata.type.toLowerCase() === 'geometry'`: "Can't load"
         match json["metadata"]["type"].as_str() {
@@ -102,8 +110,7 @@ impl ObjectLoader {
             }
         }
 
-        let directory = path.parent().unwrap_or(Path::new(""));
-        self.parse_in(&json, self.resource_path.as_deref().unwrap_or(directory))
+        self.parse_in(json, self.resource_path.as_deref().unwrap_or(directory))
     }
 
     /// `loader.parse( json )`. Relative image URLs resolve against
@@ -120,7 +127,7 @@ impl ObjectLoader {
         }
 
         let geometries = parse_geometries(json)?;
-        let images = parse_images(json, resource_path)?;
+        let images = parse_images(json, resource_path, &self.settings.manager)?;
         let textures = parse_textures(json, &images)?;
         let materials = parse_materials(json, &textures)?;
 
@@ -278,7 +285,11 @@ fn parse_geometries(json: &Value) -> Result<Geometries, Error> {
     Ok(geometries)
 }
 
-fn parse_images(json: &Value, resource_path: &Path) -> Result<HashMap<String, Image>, Error> {
+fn parse_images(
+    json: &Value,
+    resource_path: &Path,
+    manager: &LoadingManager,
+) -> Result<HashMap<String, Image>, Error> {
     let mut images = HashMap::new();
     for image in list(json, "images") {
         // An array is a cube texture's six faces and an object is a data
@@ -292,8 +303,14 @@ fn parse_images(json: &Value, resource_path: &Path) -> Result<HashMap<String, Im
         let decoded = if url.starts_with("data:") {
             decode_image(Path::new("<data URI>"), &decode_data_uri(url)?)?
         } else {
-            let path = resource_path.join(url);
-            decode_image(&path, &crate::io::read(&path)?)?
+            // `new ImageLoader( manager )`
+            let settings = LoaderSettings {
+                manager: manager.clone(),
+                ..Default::default()
+            };
+            settings.load_with(&resource_path.join(url), |path, bytes| {
+                decode_image(path, &bytes)
+            })?
         };
         images.insert(uuid(image), decoded);
     }

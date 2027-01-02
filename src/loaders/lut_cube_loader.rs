@@ -26,6 +26,7 @@
 
 use std::path::Path;
 
+use super::loader::{decode_text, LoaderSettings};
 use super::lut_text::{
     data_points, digits, f32_bytes, find_after_keyword, quoted, table_length, three_numbers,
     to_uint8,
@@ -56,6 +57,7 @@ pub struct LutCube {
 /// `new LUTCubeLoader()`.
 #[derive(Debug, Clone)]
 pub struct LutCubeLoader {
+    pub(super) settings: LoaderSettings,
     texture_type: TextureType,
 }
 
@@ -69,6 +71,7 @@ impl LutCubeLoader {
     /// `new LUTCubeLoader()` — `type = UnsignedByteType`.
     pub fn new() -> Self {
         Self {
+            settings: LoaderSettings::default(),
             texture_type: TextureType::UnsignedByte,
         }
     }
@@ -100,9 +103,8 @@ impl LutCubeLoader {
     /// replaced and a leading byte-order mark dropped, as `FileLoader`'s
     /// `response.text()` / `TextDecoder` do), then [`parse`](Self::parse).
     pub fn load<P: AsRef<Path>>(&self, path: P) -> Result<LutCube, Error> {
-        let bytes = crate::io::read(path.as_ref())?;
-        let text = String::from_utf8_lossy(&bytes);
-        self.parse(text.strip_prefix('\u{feff}').unwrap_or(&text))
+        self.settings
+            .load_with(path.as_ref(), |_, bytes| self.parse(&decode_text(&bytes)))
     }
 
     /// `loader.parse( input )`.
