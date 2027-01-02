@@ -113,14 +113,23 @@ pub(crate) enum Field {
     ScaleNode,
     RotationNode,
     SizeNode,
+    OffsetNode,
+    DashScaleNode,
+    DashSizeNode,
+    GapSizeNode,
     /// Read by no kind's flow: a Points `size` is the
     /// [`SpriteSize`](DrawRule::SpriteSize) rule's concern.
     #[cfg_attr(not(test), allow(dead_code))]
     Size,
     Rotation,
     Linewidth,
+    Scale,
+    DashSize,
+    GapSize,
+    DashOffset,
     SizeAttenuation,
     WorldUnits,
+    Dashed,
     BackdropNode,
     BackdropAlphaNode,
     MetalnessNode,
@@ -140,7 +149,7 @@ pub(crate) enum Field {
 impl Field {
     /// Every field, in declaration order: what the test walks.
     #[cfg(test)]
-    pub(crate) const ALL: [Field; 92] = {
+    pub(crate) const ALL: [Field; 101] = {
         use Field::*;
         [
             Color,
@@ -216,11 +225,20 @@ impl Field {
             ScaleNode,
             RotationNode,
             SizeNode,
+            OffsetNode,
+            DashScaleNode,
+            DashSizeNode,
+            GapSizeNode,
             Size,
             Rotation,
             Linewidth,
+            Scale,
+            DashSize,
+            GapSize,
+            DashOffset,
             SizeAttenuation,
             WorldUnits,
+            Dashed,
             BackdropNode,
             BackdropAlphaNode,
             MetalnessNode,
@@ -315,11 +333,20 @@ impl Field {
             ScaleNode => "scaleNode",
             RotationNode => "rotationNode",
             SizeNode => "sizeNode",
+            OffsetNode => "offsetNode",
+            DashScaleNode => "dashScaleNode",
+            DashSizeNode => "dashSizeNode",
+            GapSizeNode => "gapSizeNode",
             Size => "size",
             Rotation => "rotation",
             Linewidth => "linewidth",
+            Scale => "scale",
+            DashSize => "dashSize",
+            GapSize => "gapSize",
+            DashOffset => "dashOffset",
             SizeAttenuation => "sizeAttenuation",
             WorldUnits => "worldUnits",
+            Dashed => "dashed",
             BackdropNode => "backdropNode",
             BackdropAlphaNode => "backdropAlphaNode",
             MetalnessNode => "metalnessNode",
@@ -377,6 +404,10 @@ impl Field {
             ScaleNode => m.scale_node.is_some(),
             RotationNode => m.rotation_node.is_some(),
             SizeNode => m.size_node.is_some(),
+            OffsetNode => m.offset_node.is_some(),
+            DashScaleNode => m.dash_scale_node.is_some(),
+            DashSizeNode => m.dash_size_node.is_some(),
+            GapSizeNode => m.gap_size_node.is_some(),
             BackdropNode => m.backdrop_node.is_some(),
             BackdropAlphaNode => m.backdrop_alpha_node.is_some(),
             MetalnessNode => m.metalness_node.is_some(),
@@ -434,8 +465,13 @@ impl Field {
             | Size
             | Rotation
             | Linewidth
+            | Scale
+            | DashSize
+            | GapSize
+            | DashOffset
             | SizeAttenuation
-            | WorldUnits => true,
+            | WorldUnits
+            | Dashed => true,
         }
     }
 }
@@ -575,6 +611,19 @@ const NORMAL: &[Field] = &[
 /// `setupLighting()`'s backdrop blend into `totalDiffuse`.
 const BACKDROP: &[Field] = &[BackdropNode, BackdropAlphaNode];
 /// An unlit flow's emissive: `emissiveNode` alone.
+/// What a dash reads: `LineDashedNodeMaterial.setupVariants()`, and
+/// `Line2NodeMaterial` under `dashed`.
+const DASH: &[Field] = &[
+    Scale,
+    DashSize,
+    GapSize,
+    DashOffset,
+    OffsetNode,
+    DashScaleNode,
+    DashSizeNode,
+    GapSizeNode,
+];
+
 const UNLIT_EMISSIVE: &[Field] = &[EmissiveNode];
 /// A lit flow's emissive: `emissiveNode ?? materialEmissive`, with the map
 /// and the intensity.
@@ -783,7 +832,21 @@ impl MaterialKind {
             MaterialKind::Line2 => KindTable {
                 flow: Flow::Unlit,
                 // `Line2NodeMaterial`'s screen-space quad and coverage.
-                reads: &[DIFFUSE, UNLIT_EMISSIVE, BACKDROP, &[Linewidth, WorldUnits]],
+                reads: &[
+                    DIFFUSE,
+                    UNLIT_EMISSIVE,
+                    BACKDROP,
+                    &[Linewidth, WorldUnits, Dashed],
+                    DASH,
+                ],
+                loud: &[EnvMap, PmremEnv, EnvNode],
+                draw: &[],
+            },
+            MaterialKind::LineDashed => KindTable {
+                flow: Flow::Unlit,
+                // A bare `NodeMaterial` (`lights` false, no
+                // `setupEnvironment()`) plus `setupVariants()`' dash test.
+                reads: &[DIFFUSE, UNLIT_EMISSIVE, BACKDROP, DASH],
                 loud: &[EnvMap, PmremEnv, EnvNode],
                 draw: &[],
             },
@@ -841,7 +904,7 @@ mod tests {
     use crate::textures::{CubeTexture, Image, Texture};
     use std::collections::{BTreeSet, HashMap};
 
-    const KINDS: [MaterialKind; 11] = [
+    const KINDS: [MaterialKind; 12] = [
         MaterialKind::Basic,
         MaterialKind::Phong,
         MaterialKind::Lambert,
@@ -851,6 +914,7 @@ mod tests {
         MaterialKind::Points,
         MaterialKind::Normal,
         MaterialKind::Line2,
+        MaterialKind::LineDashed,
         MaterialKind::Toon,
         MaterialKind::Matcap,
     ];
@@ -908,6 +972,7 @@ mod tests {
             MaterialKind::Physical => MeshBasicNodeMaterial::physical(white, 0.5, 0.5),
             MaterialKind::Normal => MeshBasicNodeMaterial::normal(),
             MaterialKind::Line2 => MeshBasicNodeMaterial::line2(white),
+            MaterialKind::LineDashed => MeshBasicNodeMaterial::line_dashed(white),
         }
     }
 
@@ -918,6 +983,16 @@ mod tests {
                 geometry.set_positions(vec![0.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
                 geometry.set_colors(vec![1.0, 0.0, 0.0, 0.0, 1.0, 0.0]);
                 geometry.geometry().attribute_descs()
+            }
+            MaterialKind::LineDashed => {
+                use crate::core::{BufferAttribute, BufferGeometry};
+                let mut geometry = BufferGeometry::new();
+                geometry.set_attribute(
+                    "position",
+                    BufferAttribute::new(vec![0.0_f32, 0.0, 0.0, 1.0, 0.0, 0.0], 3),
+                );
+                geometry.set_attribute("lineDistance", BufferAttribute::new(vec![0.0_f32, 1.0], 1));
+                geometry.attribute_descs()
             }
             _ => Vec::new(),
         };
@@ -975,6 +1050,14 @@ mod tests {
             TransmissionMap | Thickness | ThicknessMap | AttenuationDistance | AttenuationColor
             | Dispersion | DispersionNode => vec![Transmission],
             BackdropAlphaNode => vec![BackdropNode],
+            // A fat line dashes only when asked; a `LineDashed` always does
+            // and does not read the flag.
+            Scale | DashSize | GapSize | DashOffset | OffsetNode | DashScaleNode | DashSizeNode
+            | GapSizeNode
+                if kind == MaterialKind::Line2 =>
+            {
+                vec![Dashed]
+            }
             ThicknessDistortionNode
             | ThicknessAmbientNode
             | ThicknessAttenuationNode
@@ -1085,11 +1168,20 @@ mod tests {
             ScaleNode => m.scale_node = t.node(field).map(|n| n.xy()),
             RotationNode => m.rotation_node = t.node(field).map(|n| n.x()),
             SizeNode => m.size_node = t.node(field).map(|n| n.x()),
+            OffsetNode => m.offset_node = t.node(field).map(|n| n.x()),
+            DashScaleNode => m.dash_scale_node = t.node(field).map(|n| n.x()),
+            DashSizeNode => m.dash_size_node = t.node(field).map(|n| n.x()),
+            GapSizeNode => m.gap_size_node = t.node(field).map(|n| n.x()),
             Size => m.size = 3.0,
             Rotation => m.rotation = 0.5,
             Linewidth => m.linewidth = 3.0,
+            Scale => m.scale = 2.0,
+            DashSize => m.dash_size = 2.0,
+            GapSize => m.gap_size = 2.0,
+            DashOffset => m.dash_offset = 0.5,
             SizeAttenuation => m.size_attenuation = !m.size_attenuation,
             WorldUnits => m.world_units = true,
+            Dashed => m.dashed = true,
             BackdropNode => m.backdrop_node = t.node(field).map(|n| n.xyz()),
             BackdropAlphaNode => m.backdrop_alpha_node = t.node(field).map(|n| n.x()),
             MetalnessNode => m.metalness_node = t.node(field).map(|n| n.x()),
@@ -1160,7 +1252,13 @@ mod tests {
             Size => Probe::Uniform(&[U::MaterialPointSize]),
             Rotation => Probe::Uniform(&[U::MaterialRotation]),
             Linewidth => Probe::Uniform(&[U::MaterialLineWidth]),
-            AlphaHash | FlatShading | VertexColors | SizeAttenuation | WorldUnits => Probe::Changes,
+            Scale => Probe::Uniform(&[U::MaterialLineScale]),
+            DashSize => Probe::Uniform(&[U::MaterialLineDashSize]),
+            GapSize => Probe::Uniform(&[U::MaterialLineGapSize]),
+            DashOffset => Probe::Uniform(&[U::MaterialLineDashOffset]),
+            AlphaHash | FlatShading | VertexColors | SizeAttenuation | WorldUnits | Dashed => {
+                Probe::Changes
+            }
             _ => Probe::Texture,
         }
     }

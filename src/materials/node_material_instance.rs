@@ -120,7 +120,7 @@ impl MeshBasicNodeMaterial {
             return;
         };
         let from = node_material.borrow();
-        copy_nodes!(from => self; env_node, color_node, opacity_node, alpha_test_node, emissive_node, lights_node, mask_node, mask_shadow_node, cast_shadow_node, cast_shadow_position_node, received_shadow_position_node, light_map_node, specular_node, normal_node, position_node, geometry_node, scale_node, rotation_node, size_node, vertex_node, fragment_node, output_node, backdrop_node, backdrop_alpha_node, mrt_node, metalness_node, roughness_node, thickness_color_node, thickness_distortion_node, thickness_ambient_node, thickness_attenuation_node, thickness_power_node, thickness_scale_node, clearcoat_node, clearcoat_roughness_node, retroreflectivity_node, dispersion_node, depth_node, context_overrides, context_node);
+        copy_nodes!(from => self; env_node, color_node, opacity_node, alpha_test_node, emissive_node, lights_node, mask_node, mask_shadow_node, cast_shadow_node, cast_shadow_position_node, received_shadow_position_node, light_map_node, specular_node, normal_node, position_node, geometry_node, scale_node, rotation_node, size_node, offset_node, dash_scale_node, dash_size_node, gap_size_node, vertex_node, fragment_node, output_node, backdrop_node, backdrop_alpha_node, mrt_node, metalness_node, roughness_node, thickness_color_node, thickness_distortion_node, thickness_ambient_node, thickness_attenuation_node, thickness_power_node, thickness_scale_node, clearcoat_node, clearcoat_roughness_node, retroreflectivity_node, dispersion_node, depth_node, context_overrides, context_node);
     }
 
     /// This material with its node fields as [`sync_nodes`](Self::sync_nodes)
@@ -244,6 +244,14 @@ impl MeshBasicNodeMaterial {
             size,
             rotation,
             linewidth,
+            scale,
+            dash_size,
+            gap_size,
+            dash_offset,
+            offset_node: _,
+            dash_scale_node: _,
+            dash_size_node: _,
+            gap_size_node: _,
             size_attenuation,
             vertex_node: _,
             fragment_node: _,
@@ -277,6 +285,7 @@ impl MeshBasicNodeMaterial {
             premultiplied_alpha,
             alpha_to_coverage,
             world_units,
+            dashed,
             blend_src,
             blend_dst,
             blend_equation,
@@ -335,6 +344,10 @@ impl MeshBasicNodeMaterial {
             size,
             rotation,
             linewidth,
+            scale,
+            dash_size,
+            gap_size,
+            dash_offset,
         ] {
             (*number != 0.0).hash(&mut state);
         }
@@ -390,6 +403,7 @@ impl MeshBasicNodeMaterial {
         premultiplied_alpha.hash(&mut state);
         alpha_to_coverage.hash(&mut state);
         world_units.hash(&mut state);
+        dashed.hash(&mut state);
         blend_src.hash(&mut state);
         blend_dst.hash(&mut state);
         blend_equation.hash(&mut state);
@@ -465,6 +479,10 @@ impl MeshBasicNodeMaterial {
             "size" => self.size.into(),
             "rotation" => self.rotation.into(),
             "linewidth" => self.linewidth.into(),
+            "scale" => self.scale.into(),
+            "dashSize" => self.dash_size.into(),
+            "gapSize" => self.gap_size.into(),
+            "dashOffset" => self.dash_offset.into(),
             _ => return None,
         })
     }

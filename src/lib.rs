@@ -185,10 +185,11 @@ pub use loaders::{
     Ktx2Loader, ObjectLoader, TextureLoader,
 };
 pub use materials::{
-    Line2NodeMaterial, LineBasicNodeMaterial, MaterialKind, MeshBasicNodeMaterial,
-    MeshLambertNodeMaterial, MeshMatcapNodeMaterial, MeshNormalNodeMaterial, MeshPhongNodeMaterial,
-    MeshPhysicalNodeMaterial, MeshSSSNodeMaterial, MeshStandardNodeMaterial, MeshToonNodeMaterial,
-    NodeMaterialInstance, PointsNodeMaterial, SpriteNodeMaterial, ToneMapping,
+    Line2NodeMaterial, LineBasicNodeMaterial, LineDashedNodeMaterial, MaterialKind,
+    MeshBasicNodeMaterial, MeshLambertNodeMaterial, MeshMatcapNodeMaterial, MeshNormalNodeMaterial,
+    MeshPhongNodeMaterial, MeshPhysicalNodeMaterial, MeshSSSNodeMaterial, MeshStandardNodeMaterial,
+    MeshToonNodeMaterial, NodeMaterialInstance, PointsNodeMaterial, SpriteNodeMaterial,
+    ToneMapping,
 };
 pub use math::{Color, ColorSpace, Euler, Matrix3, Matrix4, Quaternion, Vector2, Vector3};
 pub use objects::{

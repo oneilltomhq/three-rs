@@ -20,11 +20,19 @@
 //! * `_useAlphaToCoverage` — both branches, keyed on
 //!   [`Material::alpha_to_coverage`](crate::materials::MeshBasicNodeMaterial::alpha_to_coverage).
 //!
-//! Not ported: `_useDash` (the `instanceDistance*` attributes, `lineDistance`,
-//! `dashSize` / `gapSize` and the `mod`-discard). No graded frame dashes.
+//! * `_useDash` — keyed on
+//!   [`Material::dashed`](crate::materials::MeshBasicNodeMaterial::dashed):
+//!   the `instanceDistanceStart` / `instanceDistanceEnd` attributes, trimmed
+//!   with the segment at the near plane, scaled and offset into the
+//!   `lineDistance` varying property, and the two discards in `alphaLine` (the
+//!   end caps, then the gaps). A dashed world-units ribbon is not extended
+//!   past its ends and has no coverage test of its own. No graded frame
+//!   dashes; `tests/nodes_line_dashes.rs` holds every variant against three's
+//!   dump of `tools/dump-pages/line_dashes.html`.
 
 use std::rc::Rc;
 
+use crate::materials::line_dashed::{discard_gaps, Dash};
 use crate::nodes::node::FnDef;
 use crate::nodes::node::Type;
 use crate::nodes::tsl::*;
@@ -108,6 +116,12 @@ fn world_end() -> NodeRef {
     varying_property("worldEnd", Type::Vec3, false)
 }
 
+/// `varyingProperty( 'float', 'lineDistance' )` — the distance along a dashed
+/// line, scaled and offset.
+fn line_distance() -> NodeRef {
+    varying_property("lineDistance", Type::F32, false)
+}
+
 /// `varyingProperty( 'vec4', 'worldPos' )` — the ribbon corner in view space.
 fn world_pos() -> NodeRef {
     varying_property("worldPos", Type::Vec4, false)
@@ -120,7 +134,7 @@ fn world_pos() -> NodeRef {
 ///
 /// Returns the statements to flow into the vertex stage and the clip-space
 /// position they leave in the `clip` var.
-fn mvp_line(world_units: bool) -> (Vec<NodeRef>, NodeRef) {
+fn mvp_line(world_units: bool, dash: Option<&Dash>) -> (Vec<NodeRef>, NodeRef) {
     let instance_start = attribute("instanceStart", Type::Vec3);
     let instance_end = attribute("instanceEnd", Type::Vec3);
 
@@ -136,6 +150,24 @@ fn mvp_line(world_units: bool) -> (Vec<NodeRef>, NodeRef) {
 
     let mut statements = vec![start.clone(), end.clone()];
 
+    // `float( attribute( 'instanceDistanceStart' ) ).toVar( 'distanceStart' )`
+    let distances = dash.map(|_| {
+        (
+            to_var(
+                Some("distanceStart"),
+                attribute("instanceDistanceStart", Type::F32),
+            ),
+            to_var(
+                Some("distanceEnd"),
+                attribute("instanceDistanceEnd", Type::F32),
+            ),
+        )
+    });
+    if let Some((distance_start, distance_end)) = &distances {
+        statements.push(distance_start.clone());
+        statements.push(distance_end.clone());
+    }
+
     if world_units {
         statements.push(world_start().assign(start.xyz()));
         statements.push(world_end().assign(end.xyz()));
@@ -143,14 +175,30 @@ fn mvp_line(world_units: bool) -> (Vec<NodeRef>, NodeRef) {
 
     // "special case for perspective projection, and segments that terminate
     // either in, or behind, the camera plane" — 4th entry in the 3rd column.
-    let perspective = to_const(
-        None,
-        camera_projection_matrix()
-            .element(2)
-            .element(3)
-            .equal(float(-1.0)),
-    );
+    let perspective = camera_projection_matrix()
+        .element(2)
+        .element(3)
+        .equal(float(-1.0));
+    // Read once in screen space and again by the world-units ribbon's
+    // `tmpFwd`, and three's builder names only a value it reads twice.
+    let perspective = match world_units {
+        true => to_const(None, perspective),
+        false => perspective,
+    };
     let trim = trim_segment_alpha();
+    // Each branch trims the end behind the camera back to the near plane,
+    // and a dashed line's distance at that end with it.
+    let trim_end = |near: &NodeRef, far: &NodeRef, distances: Option<(&NodeRef, &NodeRef)>| {
+        let alpha = call(&trim, vec![near.clone(), far.clone()]);
+        let mut body = vec![far.assign(vec4_join(vec![
+            mix(near.xyz(), far.xyz(), alpha.clone()),
+            far.w(),
+        ]))];
+        if let Some((near_distance, far_distance)) = distances {
+            body.push(far_distance.assign(mix(near_distance.clone(), far_distance.clone(), alpha)));
+        }
+        body
+    };
     statements.push(if_then(
         perspective.clone(),
         vec![if_else_if(
@@ -158,27 +206,21 @@ fn mvp_line(world_units: bool) -> (Vec<NodeRef>, NodeRef) {
                 .z()
                 .less_than(float(0.0))
                 .and(end.z().greater_than(float(0.0))),
-            vec![end.assign(vec4_join(vec![
-                mix(
-                    start.xyz(),
-                    end.xyz(),
-                    call(&trim, vec![start.clone(), end.clone()]),
-                ),
-                end.w(),
-            ]))],
+            trim_end(&start, &end, distances.as_ref().map(|(s, e)| (s, e))),
             end.z()
                 .less_than(float(0.0))
                 .and(start.z().greater_than_equal(float(0.0))),
-            vec![start.assign(vec4_join(vec![
-                mix(
-                    end.xyz(),
-                    start.xyz(),
-                    call(&trim, vec![end.clone(), start.clone()]),
-                ),
-                start.w(),
-            ]))],
+            trim_end(&end, &start, distances.as_ref().map(|(s, e)| (e, s))),
         )],
     ));
+
+    if let (Some(dash), Some((distance_start, distance_end))) = (dash, &distances) {
+        let line_dist = position_geometry().y().less_than(float(0.5)).select(
+            dash.scale.mul(distance_start.clone()),
+            dash.scale.mul(distance_end.clone()),
+        );
+        statements.push(line_distance().assign(line_dist.add(dash.offset.clone())));
+    }
 
     // clip space. Neither is `toVar()`'d in three; both are read twice, so the
     // builder hoists them — `clipEnd` first, because `dir` reads `ndcEnd`
@@ -226,30 +268,34 @@ fn mvp_line(world_units: bool) -> (Vec<NodeRef>, NodeRef) {
             float(0.0),
         ])));
 
-        // cap extension (`! useDash`; dashes are not ported)
-        statements.push(world_pos.add_assign(vec4_join(vec![
-            below_half().select(
-                world_dir.mul(hw.clone()).negate(),
-                world_dir.mul(hw.clone()),
-            ),
-            float(0.0),
-        ])));
-
-        // add width to the box
-        statements
-            .push(world_pos.add_assign(vec4_join(vec![world_fwd.mul(hw.clone()), float(0.0)])));
-
-        // endcaps
-        statements.push(if_then(
-            position_geometry()
-                .y()
-                .greater_than(float(1.0))
-                .or(position_geometry().y().less_than(float(0.0))),
-            vec![world_pos.sub_assign(vec4_join(vec![
-                world_fwd.mul(float(2.0)).mul(hw),
+        // "don't extend the line if we're rendering dashes because we won't
+        // be rendering the endcaps"
+        if dash.is_none() {
+            // cap extension
+            statements.push(world_pos.add_assign(vec4_join(vec![
+                below_half().select(
+                    world_dir.mul(hw.clone()).negate(),
+                    world_dir.mul(hw.clone()),
+                ),
                 float(0.0),
-            ]))],
-        ));
+            ])));
+
+            // add width to the box
+            statements
+                .push(world_pos.add_assign(vec4_join(vec![world_fwd.mul(hw.clone()), float(0.0)])));
+
+            // endcaps
+            statements.push(if_then(
+                position_geometry()
+                    .y()
+                    .greater_than(float(1.0))
+                    .or(position_geometry().y().less_than(float(0.0))),
+                vec![world_pos.sub_assign(vec4_join(vec![
+                    world_fwd.mul(float(2.0)).mul(hw),
+                    float(0.0),
+                ]))],
+            ));
+        }
 
         // project the worldpos
         statements.push(clip.assign(camera_projection_matrix().mul(world_pos)));
@@ -329,8 +375,8 @@ fn mvp_line(world_units: bool) -> (Vec<NodeRef>, NodeRef) {
 /// only thing that lets the fat line reuse `modelViewProjection`. Do not
 /// simplify it: `v_positionView` and `v_modelViewProjection` still appear after
 /// it in three's dump, and so do they here.
-pub(crate) fn setup_position(world_units: bool) -> NodeRef {
-    let (statements, clip) = mvp_line(world_units);
+pub(crate) fn setup_position(world_units: bool, dash: Option<&Dash>) -> NodeRef {
+    let (statements, clip) = mvp_line(world_units, dash);
     let view = to_var(None, camera_projection_matrix_inverse().mul(clip));
     let local = model_world_matrix_inverse()
         .mul(camera_world_matrix())
@@ -350,11 +396,32 @@ pub(crate) fn setup_position(world_units: bool) -> NodeRef {
 /// by a `discard`; three also requires `renderer.currentSamples > 0` for that
 /// branch, which the port folds into the material flag because a material with
 /// `alphaToCoverage` on an unsampled target is not a case any example makes.
-fn alpha_line(alpha_to_coverage: bool, world_units: bool) -> NodeRef {
-    if world_units {
-        return alpha_line_world_units(alpha_to_coverage);
-    }
+///
+/// A dashed line first assigns `dashSize` / `gapSize` and discards twice: the
+/// end caps ("discard endcaps", `uv.y` outside `-1..1`), then the gaps.
+fn alpha_line(alpha_to_coverage: bool, world_units: bool, dash: Option<&Dash>) -> NodeRef {
     let v_uv = uv();
+    let mut statements = Vec::new();
+    if let Some(dash) = dash {
+        statements.extend(dash.assign_sizes());
+        statements.push(if_then(
+            v_uv.y()
+                .less_than(float(-1.0))
+                .or(v_uv.y().greater_than(float(1.0))),
+            vec![discard()],
+        ));
+        statements.push(discard_gaps(line_distance()));
+    }
+    if world_units {
+        let alpha = match dash {
+            // `if ( ! useDash )` guards the only reader of the distance to
+            // the segment, so three's builder emits none of it.
+            Some(_) => to_var(Some("alpha"), float(1.0)),
+            None => return alpha_line_world_units(alpha_to_coverage),
+        };
+        statements.push(alpha.clone());
+        return block(statements, alpha);
+    }
     let alpha = to_var(Some("alpha"), float(1.0));
 
     let a = v_uv.x();
@@ -383,7 +450,7 @@ fn alpha_line(alpha_to_coverage: bool, world_units: bool) -> NodeRef {
         )]
     };
 
-    let mut statements = vec![alpha.clone()];
+    statements.push(alpha.clone());
     statements.extend(body);
     block(statements, alpha)
 }
@@ -474,13 +541,14 @@ fn alpha_line_world_units(alpha_to_coverage: bool) -> NodeRef {
 pub(crate) fn setup_diffuse_color(
     alpha_to_coverage: bool,
     world_units: bool,
+    dash: Option<&Dash>,
     vertex_colors: bool,
     fragment: &mut Vec<NodeRef>,
 ) {
     fragment.push(
         diffuse_color()
             .w()
-            .mul_assign(alpha_line(alpha_to_coverage, world_units)),
+            .mul_assign(alpha_line(alpha_to_coverage, world_units, dash)),
     );
 
     if vertex_colors {

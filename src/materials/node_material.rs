@@ -652,6 +652,10 @@ fn setup_diffuse_color(
         crate::materials::line2::setup_diffuse_color(
             material.alpha_to_coverage,
             material.world_units,
+            material
+                .dashed
+                .then(|| crate::materials::line_dashed::Dash::of(material))
+                .as_ref(),
             material.vertex_colors && ctx.has_geometry_attribute("instanceColorStart"),
             fragment,
         );
@@ -834,6 +838,10 @@ fn setup_inner(
     if material.kind == MaterialKind::Line2 && ctx.has_geometry_attribute("instanceStart") {
         pre_vertex.push(crate::materials::line2::setup_position(
             material.world_units,
+            material
+                .dashed
+                .then(|| crate::materials::line_dashed::Dash::of(material))
+                .as_ref(),
         ));
     }
 
@@ -1549,6 +1557,9 @@ fn setup_unlit_flow(
         .map(|light_map| light_map.mul(phong::RECIPROCAL_PI));
     if material.kind == MaterialKind::Matcap {
         fragment.push(setup_matcap(material));
+    }
+    if material.kind == MaterialKind::LineDashed {
+        crate::materials::line_dashed::setup_variants(material, fragment);
     }
     // Only `MeshBasicNodeMaterial.setupEnvironment()` wraps the env map in
     // a `BasicEnvironmentNode`. `SpriteNodeMaterial`, `PointsNodeMaterial`

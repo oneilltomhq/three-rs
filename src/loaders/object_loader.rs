@@ -11,6 +11,7 @@
 //! * textures: `Texture`, with its transform, wrapping, filters, channel,
 //!   colour space, anisotropy, `flipY` and `generateMipmaps`;
 //! * materials: the mesh types with a kind here, `LineBasicMaterial`,
+//!   `LineDashedMaterial`,
 //!   `PointsMaterial` and `SpriteMaterial`;
 //! * objects: `Object3D`, `Group`, `Bone`, `Mesh`, `Line`, `LineSegments`,
 //!   `Points`, `Sprite`, and the ambient, directional, point, spot and
@@ -440,6 +441,7 @@ fn create_material_from_type(kind: &Value) -> Result<MeshBasicNodeMaterial, Erro
         Some("MeshPhysicalMaterial") => MeshBasicNodeMaterial::physical(white, 1.0, 0.0),
         Some("MeshNormalMaterial") => MeshBasicNodeMaterial::normal(),
         Some("LineBasicMaterial") => MeshBasicNodeMaterial::line(white),
+        Some("LineDashedMaterial") => MeshBasicNodeMaterial::line_dashed(white),
         Some("PointsMaterial") => MeshBasicNodeMaterial::points(),
         Some("SpriteMaterial") => MeshBasicNodeMaterial::sprite(),
         _ => return Err(unsupported("ObjectLoader material type", kind)),
@@ -502,6 +504,9 @@ fn parse_material(json: &Value, textures: &Textures) -> Result<MeshBasicNodeMate
         alpha_test = "alphaTest",
         rotation = "rotation",
         linewidth = "linewidth",
+        scale = "scale",
+        dash_size = "dashSize",
+        gap_size = "gapSize",
         size = "size",
         bump_scale = "bumpScale",
         displacement_scale = "displacementScale",

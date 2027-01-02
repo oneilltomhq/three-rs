@@ -7,6 +7,7 @@ pub mod environment;
 pub(crate) mod fields;
 pub mod lighting_model;
 pub(crate) mod line2;
+pub(crate) mod line_dashed;
 mod node_material;
 mod node_material_instance;
 pub mod phong;
@@ -234,6 +235,10 @@ pub enum MaterialKind {
     /// `setupDiffuseColor()` (round-cap coverage, per-end instance colour).
     /// See `crate::materials::line2`.
     Line2,
+    /// `LineDashedNodeMaterial` — the unlit flow of a bare `NodeMaterial`
+    /// plus `setupVariants()`' dash test on the geometry's `lineDistance`.
+    /// See `crate::materials::line_dashed`.
+    LineDashed,
     /// `MeshToonNodeMaterial` — `ToonLightingModel`: the Lambert flow with
     /// the direct light's `dotNL` replaced by a lookup in
     /// [`gradient_map`](MeshBasicNodeMaterial::gradient_map) (or a fixed
@@ -296,13 +301,13 @@ impl std::fmt::Debug for SubclassProperties {
 /// - a field the *program* depends on — any node (`color_node`,
 ///   `position_node`, `fragment_node`, …), any map or `env_map`, `kind`,
 ///   `lights`, `lights_node`, `lighting_model`, `environment_specular`, `flat_shading`, `fog`, `transparent`,
-///   `blending`, `alpha_to_coverage`, `world_units`, `size_attenuation`, `mask_node`, `mask_shadow_node`,
+///   `blending`, `alpha_to_coverage`, `world_units`, `dashed`, the four dash nodes, `size_attenuation`, `mask_node`, `mask_shadow_node`,
 ///   `cast_shadow_node`, `cast_shadow_position_node` — needs
 ///   [`set_needs_update`](Self::set_needs_update) after it changes, which is
 ///   `material.needsUpdate = true`. Without it the old program keeps drawing.
 /// - a field the program reads as a **uniform** — `color`, `opacity`,
 ///   `specular`, `shininess`, `emissive`, `emissive_intensity`, `metalness`,
-///   `roughness`, `bump_scale`, `displacement_scale`, `displacement_bias`, `rotation`, `reflectivity`, `refraction_ratio` — is uploaded every
+///   `roughness`, `bump_scale`, `displacement_scale`, `displacement_bias`, `rotation`, `scale`, `dash_size`, `gap_size`, `reflectivity`, `refraction_ratio` — is uploaded every
 ///   frame and needs nothing, as in three.js.
 /// - `side`, `depth_test`, `depth_write`, `color_write`, the `stencil_*`
 ///   fields and the blend factors are pipeline state, keyed per draw, and need
@@ -729,6 +734,33 @@ pub struct MeshBasicNodeMaterial {
     /// pixel". It is read by the fat-line material, which turns each segment
     /// into a screen-space quad and so can honour a width.
     pub linewidth: f64,
+    /// `LineDashedMaterial.scale` — the `materialLineScale` uniform: the
+    /// factor on the line distance ahead of the dash test, so 2 halves every
+    /// dash and gap. Read by a [`LineDashed`](MaterialKind::LineDashed)
+    /// material and by a [`dashed`](Self::dashed) fat line, like the three
+    /// fields below.
+    pub scale: f64,
+    /// `LineDashedMaterial.dashSize` — the `materialLineDashSize` uniform.
+    pub dash_size: f64,
+    /// `LineDashedMaterial.gapSize` — the `materialLineGapSize` uniform.
+    pub gap_size: f64,
+    /// `LineDashedNodeMaterial.dashOffset` — the `materialLineDashOffset`
+    /// uniform: where in the dash cycle the line starts. Three writes a
+    /// literal 0 instead of the uniform while this is 0, so moving it off 0
+    /// (or back) after the first frame needs
+    /// [`set_needs_update`](Self::set_needs_update); changing it between two
+    /// non-zero values does not.
+    pub dash_offset: f64,
+    /// `LineDashedNodeMaterial.offsetNode` — replaces the `dashOffset`
+    /// uniform.
+    pub offset_node: Option<NodeRef>,
+    /// `LineDashedNodeMaterial.dashScaleNode` — replaces the `scale` uniform.
+    pub dash_scale_node: Option<NodeRef>,
+    /// `LineDashedNodeMaterial.dashSizeNode` — replaces the `dashSize`
+    /// uniform.
+    pub dash_size_node: Option<NodeRef>,
+    /// `LineDashedNodeMaterial.gapSizeNode` — replaces the `gapSize` uniform.
+    pub gap_size_node: Option<NodeRef>,
     /// `SpriteNodeMaterial.sizeAttenuation`. `true` (the default) is the branch
     /// that *omits* the `mvPosition.z.negate()` scale factor.
     pub size_attenuation: bool,
@@ -870,6 +902,12 @@ pub struct MeshBasicNodeMaterial {
     /// material. A program input: set it before the first frame, or call
     /// [`set_needs_update`](Self::set_needs_update).
     pub world_units: bool,
+    /// `Line2NodeMaterial.dashed` (`_useDash`) — the fat line is dashed by
+    /// its `instanceDistanceStart` / `instanceDistanceEnd` attributes, which
+    /// [`LineSegments2::compute_line_distances`](crate::addons::lines::LineSegments2::compute_line_distances)
+    /// writes. A dashed fat line has no round caps. Ignored by every other
+    /// material, and a program input like [`world_units`](Self::world_units).
+    pub dashed: bool,
     /// `Material.blendSrc` / `.blendDst` / `.blendEquation` and the three
     /// `*Alpha` overrides (`None` is Three's `null`), read only under
     /// `CustomBlending`.
@@ -1037,6 +1075,14 @@ impl Default for MeshBasicNodeMaterial {
             rotation_node: None,
             rotation: 0.0,
             linewidth: 1.0,
+            scale: 1.0,
+            dash_size: 3.0,
+            gap_size: 1.0,
+            dash_offset: 0.0,
+            offset_node: None,
+            dash_scale_node: None,
+            dash_size_node: None,
+            gap_size_node: None,
             size_attenuation: true,
             vertex_node: None,
             metalness_node: None,
@@ -1070,6 +1116,7 @@ impl Default for MeshBasicNodeMaterial {
             premultiplied_alpha: false,
             alpha_to_coverage: false,
             world_units: false,
+            dashed: false,
             blend_src: BlendFactor::SrcAlpha,
             blend_dst: BlendFactor::OneMinusSrcAlpha,
             blend_equation: BlendEquation::Add,
@@ -1377,6 +1424,24 @@ impl MeshBasicNodeMaterial {
         }
     }
 
+    /// `new LineDashedNodeMaterial( { color } )` — `LineDashedMaterial` under
+    /// `WebGPURenderer`: a hairline cut into dashes of
+    /// [`dash_size`](Self::dash_size) and gaps of [`gap_size`](Self::gap_size)
+    /// (3 and 1 by default), measured along the line in units of
+    /// [`scale`](Self::scale).
+    ///
+    /// The line needs its distances:
+    /// [`Line::compute_line_distances`](crate::objects::Line::compute_line_distances)
+    /// after the geometry is set. Without them it draws solid.
+    pub fn line_dashed(color: Color) -> Self {
+        Self {
+            kind: MaterialKind::LineDashed,
+            color,
+            refraction_ratio: 0.0,
+            ..Self::default()
+        }
+    }
+
     /// `new Line2NodeMaterial( { color, linewidth, vertexColors } )` — the
     /// fat line.
     ///
@@ -1565,6 +1630,10 @@ pub type ShadowNodeMaterial = MeshBasicNodeMaterial;
 /// three.js' name for a `NodeMaterial` whose kind is `Line2` — see
 /// [`MeshBasicNodeMaterial::line2`] and [`crate::addons::lines`].
 pub type Line2NodeMaterial = MeshBasicNodeMaterial;
+
+/// three.js' name for a `NodeMaterial` whose kind is `LineDashed` — see
+/// [`MeshBasicNodeMaterial::line_dashed`].
+pub type LineDashedNodeMaterial = MeshBasicNodeMaterial;
 
 /// three.js' name for the `NodeMaterial` a `Line` / `LineSegments` draws with.
 /// It carries no state of its own — see [`MeshBasicNodeMaterial::line`].

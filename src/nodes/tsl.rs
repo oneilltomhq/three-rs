@@ -3608,6 +3608,53 @@ accessor!(
         None
     )
 );
+accessor!(
+    /// `materialLineScale` — `material.scale`, the factor a dashed line puts
+    /// on its `lineDistance` ahead of the dash test.
+    material_line_scale,
+    uniform(
+        UniformSource::MaterialLineScale,
+        Type::F32,
+        UniformGroup::Object,
+        None
+    )
+);
+accessor!(
+    /// `materialLineDashSize` — `material.dashSize`.
+    material_line_dash_size,
+    uniform(
+        UniformSource::MaterialLineDashSize,
+        Type::F32,
+        UniformGroup::Object,
+        None
+    )
+);
+accessor!(
+    /// `materialLineGapSize` — `material.gapSize`.
+    material_line_gap_size,
+    uniform(
+        UniformSource::MaterialLineGapSize,
+        Type::F32,
+        UniformGroup::Object,
+        None
+    )
+);
+accessor!(
+    /// `materialLineDashOffset` — `material.dashOffset`.
+    ///
+    /// Three's `MaterialNode` reads the material when the program is built
+    /// and writes `float( 0 )` instead of a uniform while `dashOffset` is 0.
+    /// This accessor has no material in hand, so it is always the uniform;
+    /// the two dashed materials make three's choice themselves
+    /// (`crate::materials::line_dashed`). The value is the same either way.
+    material_line_dash_offset,
+    uniform(
+        UniformSource::MaterialLineDashOffset,
+        Type::F32,
+        UniformGroup::Object,
+        None
+    )
+);
 
 accessor!(
     /// `screenUV` in `ScreenNode.js`: `screenCoordinate.div( screenSize )`, the fragment's position normalised into `[0,1]`.
@@ -4534,6 +4581,20 @@ prop!(
     /// `var<private>` a graph assigns and reads; nothing in three writes it.
     point_width,
     "pointWidth",
+    Type::F32
+);
+prop!(
+    /// `dashSize` — `PropertyNode.js`' `float` property of that name. The two
+    /// dashed line materials assign it from `materialLineDashSize` (or their
+    /// `dashSizeNode`) and test the line distance against it.
+    dash_size,
+    "dashSize",
+    Type::F32
+);
+prop!(
+    /// `gapSize` — the gap's length, beside [`dash_size`].
+    gap_size,
+    "gapSize",
     Type::F32
 );
 /// `PropertyNode`'s `ambientOcclusion` — the **property** three names
