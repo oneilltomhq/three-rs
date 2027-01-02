@@ -427,8 +427,9 @@ front face still come from `material.side`, as they do in three.js.
 
 Lines go through the shadow pass unchanged — in three.js the shadow pass is an
 ordinary `renderer.render()` with an override material, so a line casts a
-hairline shadow — but `computeLineDistances()` is not ported, since only
-`LineDashedMaterial` reads it, and `Line.morphTargetInfluences` is always empty.
+hairline shadow. `Line::compute_line_distances()` writes the `lineDistance`
+attribute a `LineDashedNodeMaterial` reads (`docs/lines-progress.md`), and
+`Line.morphTargetInfluences` is always empty.
 
 ## Lights in the tree
 

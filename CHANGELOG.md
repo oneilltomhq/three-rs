@@ -6,6 +6,21 @@ have their own sections after the release they ship with. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- **Dashed lines.** `LineDashedNodeMaterial` (`MeshBasicNodeMaterial::line_dashed`,
+  `MaterialKind::LineDashed`), three's `LineDashedMaterial`, with `scale`,
+  `dash_size`, `gap_size` and `dash_offset` and the four nodes that replace
+  them (`dash_scale_node`, `dash_size_node`, `gap_size_node`, `offset_node`);
+  and `dashed` on the fat `Line2NodeMaterial`, in screen space and in world
+  units. Call `Line::compute_line_distances` (or `Line2`'s, `LineSegments2`'s,
+  `Wireframe`'s) once the geometry is set. `ObjectLoader` reads a
+  `LineDashedMaterial`. The shaders match three's for every variant
+  (`tests/nodes_line_dashes.rs`).
+- TSL: `dash_size`, `gap_size`, `material_line_scale`,
+  `material_line_dash_size`, `material_line_gap_size` and
+  `material_line_dash_offset`.
+
 ## [0.5.0] - 2026-12-30
 
 Ships with `sdf-text` 0.5.0 and `three-rs-controls` 0.5.0; their sections

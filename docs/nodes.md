@@ -1358,13 +1358,10 @@ graded frame does not take it.
 
 ### 12.5 Not ported
 
-`_useDash` (the `instanceDistance*` attributes, `lineDistance`, `dashSize` /
-`gapSize` and the `mod`-discard) and `_useWorldUnits` (`closestLineToLine` and
-the world-space ribbon). Both are off the graded frame — the example sets
-`dashed: false` and leaves world units at their default — and both want a node
-shape the port does not have yet (a `varyingProperty` assigned in the vertex
-stage before it is read). `LineSegments2.computeLineDistances()` and `raycast()`
-are not ported either.
+Nothing now. This section used to list `_useDash`, `_useWorldUnits`,
+`LineSegments2.computeLineDistances()` and `raycast()`. World units and the
+raycast came with `webgpu_lines_fat_raycasting`; the dashes are in
+`docs/lines-progress.md`, "Dashed lines".
 
 ### Divergences specific to this rung
 
@@ -7710,9 +7707,9 @@ The rest of the family's Absent names each wait on a feature the port does
 not have, so each stays Absent, and its parity row names what is missing. A
 standalone port of any of them would be dead:
 
-- `iridescence`, `iridescenceIOR`, `iridescenceThickness`, `dashSize`
-  and `gapSize` are `PropertyNode`s, named fragment vars that three's physical
-  or line material assigns. In the port each would be a var nothing assigns.
+- `iridescence`, `iridescenceIOR` and `iridescenceThickness` are
+  `PropertyNode`s, named fragment vars that three's physical material
+  assigns. In the port each would be a var nothing assigns.
 - The `material*` names read a material field that nothing renders.
 
 The features they wait on:
@@ -7727,10 +7724,10 @@ The features they wait on:
   `PhysicalLightingModel.start()`, and `BRDF_GGX`'s `USE_IRIDESCENCE` mix
   (issue 229).
 - **The dash names** (`dashSize`, `gapSize`, `materialLineScale`,
-  `materialLineDashSize`, `materialLineGapSize`, `materialLineDashOffset`).
-  They need `LineDashedNodeMaterial` and its `lineDistance` attribute, or
-  `Line2`'s `useDash` branch and its `instanceDistanceStart` /
-  `instanceDistanceEnd` attributes.
+  `materialLineDashSize`, `materialLineGapSize`, `materialLineDashOffset`)
+  waited on `LineDashedNodeMaterial` and `Line2`'s `useDash` branch. Both are
+  ported and the six names are Present (`docs/lines-progress.md`, "Dashed
+  lines").
 
 `retroreflectivity` and `materialRetroreflectivity` came with
 `webgpu_materials_retroreflection` (§106), `dispersion` and

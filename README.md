@@ -84,12 +84,12 @@ loading.
 **Materials.** Basic, Lambert, Phong, Standard, Physical (clearcoat, sheen,
 anisotropy, transmission and volume, iridescence, specular and ior, diffuse
 roughness, dispersion, retroreflectivity), SSS, Toon, Matcap, Normal, Shadow,
-Points, Sprite, `LineBasic`, the fat `Line2NodeMaterial` (no dashes) and
+Points, Sprite, `LineBasic`, `LineDashed`, the fat `Line2NodeMaterial` and
 `VolumeNodeMaterial`, as node materials with their node slots. Bump, normal,
 displacement, light and specular maps, environment maps, blending modes and
 `BlendMode`, alpha test and alpha hash, wireframe, stencil state, backdrop
 nodes, fog and tone mapping. Instances of one material (`NodeMaterialInstance`)
-share its shader build. Absent: depth, distance and dashed-line materials. A
+share its shader build. Absent: depth and distance materials. A
 field the port does not read is reported, not silently dropped (`docs/api.md`
 §7).
 

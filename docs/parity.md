@@ -382,14 +382,14 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `MeshDistanceMaterial` | Absent | — | — | not ported |
 | `MeshBasicMaterial` | Partial | MeshBasicNodeMaterial (src/materials/mod.rs:314), MaterialKind::Basic | webgpu_materials_basic, webgpu_materials | no combine |
 | `MeshMatcapMaterial` | Present | `MaterialKind::Matcap` (src/materials/mod.rs) | webgpu_materials_matcap (ungraded: three.js fails its own reference here) | not ported |
-| `LineDashedMaterial` | Absent | — | — | not ported; comment only: src/objects/line.rs |
+| `LineDashedMaterial` | Present | MaterialKind::LineDashed, ::line_dashed (src/materials/mod.rs:1436), scale / dash_size / gap_size | tests/nodes_line_dashes.rs (three's dump of tools/dump-pages/line_dashes.html), tests/renderer_line_dashes.rs | same impl as LineDashedNodeMaterial; ObjectLoader reads it |
 | `LineBasicMaterial` | Present | ::line (src/materials/mod.rs:1372), LineBasicNodeMaterial alias (src/materials/mod.rs:1372,1571) | tests/renderer_lines.rs, tests/renderer_vertex_colors.rs; webgpu_modifier_curve | same impl as LineBasicNodeMaterial |
 | `Material` | Partial | MeshBasicNodeMaterial (src/materials/mod.rs:314) carries Material fields | all graded examples; webgpu_clipping_stencil (stencil*, colorWrite) | no polygonOffset, toJSON; clippingPlanes is WebGLRenderer-only in three and not ported (docs/nodes.md §6); no QUnit port |
 | `NodeMaterialObserver` | Absent | — | — | no change detection; set_needs_update + per-frame uniform upload instead |
 | `NodeMaterial` | Partial | MeshBasicNodeMaterial node fields (src/materials/mod.rs:314,7), setup (src/materials/node_material.rs:312,673) | tests/nodes_*_wgsl.rs, webgpu_materials | no aoNode, receivedShadowNode |
 | `LineBasicNodeMaterial` | Present | LineBasicNodeMaterial alias (src/materials/mod.rs:1571), ::line (src/materials/mod.rs:1571,1372) | tests/renderer_lines.rs; webgpu_modifier_curve |  |
-| `LineDashedNodeMaterial` | Absent | — | — | not ported; comment only: src/objects/line.rs |
-| `Line2NodeMaterial` | Partial | Line2NodeMaterial alias (src/materials/mod.rs:1567), src/materials/line2.rs | tests/nodes_line2_layout.rs; webgpu_lines_fat, webgpu_lines_fat_raycasting | dashes not ported (line2.rs:23) |
+| `LineDashedNodeMaterial` | Present | LineDashedNodeMaterial alias (src/materials/mod.rs:1636), src/materials/line_dashed.rs | tests/nodes_line_dashes.rs (three's dump of tools/dump-pages/line_dashes.html), tests/renderer_line_dashes.rs | no page dashes on its first frame; docs/lines-progress.md, "Dashed lines" |
+| `Line2NodeMaterial` | Present | Line2NodeMaterial alias (src/materials/mod.rs:1632), src/materials/line2.rs | tests/nodes_line2_layout.rs, tests/nodes_line2_world_units.rs, tests/nodes_line_dashes.rs; webgpu_lines_fat, webgpu_lines_fat_raycasting | dashed (src/materials/mod.rs:910), world units and alphaToCoverage all ported; the deprecated lineColorNode setter is not |
 | `MeshNormalNodeMaterial` | Partial | MeshNormalNodeMaterial alias (src/materials/mod.rs:1559) | webgpu_materials | no normalMapType |
 | `MeshBasicNodeMaterial` | Partial | MeshBasicNodeMaterial (src/materials/mod.rs:314) | webgpu_materials_basic, webgpu_materials | no combine |
 | `MeshLambertNodeMaterial` | Partial | MeshLambertNodeMaterial alias (src/materials/mod.rs:1528) | webgpu_lights_spotlight, webgpu_lights_projector (graded); tests/room_environment.rs | envMap ignored |
@@ -805,7 +805,7 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `Wireframe` | N.A. | — | — | WebGL-only; no WebGPU Wireframe either |
 | `WireframeGeometry2` | Present | WireframeGeometry2 (src/addons/lines.rs:306) | webgpu_lines_fat_wireframe (graded) |  |
 | `Line2` | Present | addons::lines::Line2 (src/addons/lines.rs:438) | webgpu_lines_fat, webgpu_lines_fat_raycasting |  |
-| `LineSegments2` | Partial | addons::lines::LineSegments2 (src/addons/lines.rs:368) | tests/addons_lines_raycast.rs; webgpu_lines_fat_raycasting | no computeLineDistances (no dashes); #5 |
+| `LineSegments2` | Present | addons::lines::LineSegments2 (src/addons/lines.rs:368), compute_line_distances (src/addons/lines.rs:384) | tests/addons_lines_raycast.rs, tests/renderer_line_dashes.rs; webgpu_lines_fat_raycasting |  |
 | `Wireframe` | Present | Wireframe (src/addons/lines.rs:319) | webgpu_lines_fat_wireframe (graded) |  |
 | `GaussianSplat` | Absent | — | — |  |
 | `GroundedSkybox` | Partial | get_ground_projected_normal (src/addons/grounded_skybox.rs:22) | webgpu_materials_envmaps_groundprojected (graded) | the TSL function; the mesh class is absent |
@@ -1268,8 +1268,8 @@ Partial: `attenuationDistance`, `materialReference`, `lights`, `pointShadow`, `B
 | `specularF90` | Present | specular_f90 (src/nodes/tsl.rs) | indirect: used by src/materials/physical.rs |  |
 | `shininess` | Present | shininess (src/nodes/tsl.rs) | webgpu_lights_phong (graded) |  |
 | `output` | Present | output_property (src/nodes/tsl.rs) | tests/renderer_mrt.rs, webgpu_mrt (graded) |  |
-| `dashSize` | Absent | — | — | needs LineDashedNodeMaterial and its lineDistance attribute (docs/lines-progress.md), or the useDash branch of Line2 and its instanceDistanceStart / instanceDistanceEnd attributes (src/materials/line2.rs) |
-| `gapSize` | Absent | — | — | needs LineDashedNodeMaterial and its lineDistance attribute (docs/lines-progress.md), or the useDash branch of Line2 and its instanceDistanceStart / instanceDistanceEnd attributes (src/materials/line2.rs) |
+| `dashSize` | Present | dash_size (src/nodes/tsl.rs:4590) | tests/nodes_line_dashes.rs, tests/renderer_line_dashes.rs |  |
+| `gapSize` | Present | gap_size (src/nodes/tsl.rs:4596) | tests/nodes_line_dashes.rs, tests/renderer_line_dashes.rs |  |
 | `pointWidth` | Present | point_width (src/nodes/tsl.rs) | tests/nodes_tsl_batch.rs (point_width_matches) |  |
 | `ior` | Present | ior (src/nodes/tsl.rs) | webgpu_furnace_test (graded) |  |
 | `transmission` | Present | transmission (src/nodes/tsl.rs) | webgpu_materials_transmission (graded), webgpu_loader_gltf_transmission (graded), webgpu_loader_gltf_anisotropy (graded); tests/nodes_transmission_wgsl.rs | back-side and front-side viewport copies as in three (docs/nodes.md §96.3); dispersion is its own row |
@@ -1308,11 +1308,11 @@ Partial: `attenuationDistance`, `materialReference`, `lights`, `pointShadow`, `B
 | `materialIOR` | Present | material_ior (src/nodes/tsl.rs:2118) | indirect: used by src/renderer/mod.rs |  |
 | `materialAttenuationDistance` | Present | material_attenuation_distance (src/nodes/tsl.rs:2310) | indirect: used by src/renderer/mod.rs |  |
 | `materialAttenuationColor` | Present | material_attenuation_color (src/nodes/tsl.rs:2320) | indirect: used by src/renderer/mod.rs |  |
-| `materialLineScale` | Absent | — | — | needs LineDashedNodeMaterial and its lineDistance attribute (docs/lines-progress.md), or the useDash branch of Line2 and its instanceDistanceStart / instanceDistanceEnd attributes (src/materials/line2.rs) |
-| `materialLineDashSize` | Absent | — | — | needs LineDashedNodeMaterial and its lineDistance attribute (docs/lines-progress.md), or the useDash branch of Line2 and its instanceDistanceStart / instanceDistanceEnd attributes (src/materials/line2.rs) |
-| `materialLineGapSize` | Absent | — | — | needs LineDashedNodeMaterial and its lineDistance attribute (docs/lines-progress.md), or the useDash branch of Line2 and its instanceDistanceStart / instanceDistanceEnd attributes (src/materials/line2.rs) |
+| `materialLineScale` | Present | material_line_scale (src/nodes/tsl.rs:3614) | tests/nodes_line_dashes.rs, tests/renderer_line_dashes.rs |  |
+| `materialLineDashSize` | Present | material_line_dash_size (src/nodes/tsl.rs:3624) | tests/nodes_line_dashes.rs, tests/renderer_line_dashes.rs |  |
+| `materialLineGapSize` | Present | material_line_gap_size (src/nodes/tsl.rs:3634) | tests/nodes_line_dashes.rs, tests/renderer_line_dashes.rs |  |
 | `materialLineWidth` | Present | material_line_width (src/nodes/tsl.rs) | examples/dump_wgsl.rs (manual WGSL diff) |  |
-| `materialLineDashOffset` | Absent | — | — | needs LineDashedNodeMaterial and its lineDistance attribute (docs/lines-progress.md), or the useDash branch of Line2 and its instanceDistanceStart / instanceDistanceEnd attributes (src/materials/line2.rs) |
+| `materialLineDashOffset` | Present | material_line_dash_offset (src/nodes/tsl.rs:3650) | tests/nodes_line_dashes.rs, tests/renderer_line_dashes.rs | always the uniform; three writes a literal 0 while dashOffset is 0, as the two dashed materials here do |
 | `materialPointSize` | Present | material_point_size (src/nodes/tsl.rs) | tests/nodes_tsl_batch.rs (material_point_size_matches) | the points flow sizes by sizeNode, not this uniform |
 | `materialDispersion` | Present | material_dispersion (src/nodes/tsl.rs:2225) | tests/nodes_transmission_wgsl.rs (dispersion_loop_matches_three); webgpu_loader_gltf_dispersion (graded) |  |
 | `materialRetroreflectivity` | Present | material_retroreflectivity (src/nodes/tsl.rs:2236) | tests/nodes_display_wgsl.rs (retroreflective_bands_match_three); webgpu_materials_retroreflection (graded) |  |

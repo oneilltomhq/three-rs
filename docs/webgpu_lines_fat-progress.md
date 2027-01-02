@@ -343,10 +343,9 @@ fresh buffer per view. That split is needed under (b) as well.
 
 ## Gaps left open
 
-* **Dashed lines.** `_useDash`: the `instanceDistanceStart` / `End` attributes,
-  `lineDistance`, `dashSize` / `gapSize`, `dashOffset` and the `mod`-discard.
-  Needs a `varyingProperty` written in the vertex stage and read in the
-  fragment stage, which the port does not have.
+* **Dashed lines.** Closed since: `Material::dashed`, see
+  `docs/lines-progress.md`, "Dashed lines". The page itself still starts with
+  `dashed: false`, so its graded frame draws none.
 * **World units.** `_useWorldUnits`: `closestLineToLine` and the world-space
   ribbon, plus the `worldStart` / `worldEnd` varyings it needs.
 * **`LineSegments2::computeLineDistances()` and `raycast()`.** The first is

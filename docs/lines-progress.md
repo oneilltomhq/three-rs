@@ -97,11 +97,72 @@ module doc.
 
 * **`LineLoop`** — `_projectObject()` errors on it; the port does the same by
   not having the type.
-* **`computeLineDistances()`** — only `LineDashedMaterial` reads
-  `lineDistance`, and there is no dashed material in the port.
+* **`computeLineDistances()`** and the dashed material — left out then,
+  ported since: see "Dashed lines" below.
 * **`PointList` topology / `Points`** — no `Points` object yet; the arm is
   written down in `docs/scene-graph.md` for when there is.
 * **Mesh `wireframe`** — the other producer of `LineList` in
   `getPrimitiveTopology()`. `NodeMaterial` here has no `wireframe` field; adding
   one is a material change, not a line change.
 * **`linewidth`** — three.js ignores it under WebGPU too.
+
+## Dashed lines
+
+`LineDashedMaterial` / `LineDashedNodeMaterial`, the `dashed` branch of
+`Line2NodeMaterial`, and the six TSL names they are made of.
+
+| area | what |
+|---|---|
+| material | `MaterialKind::LineDashed`, `MeshBasicNodeMaterial::line_dashed( color )` and the `LineDashedNodeMaterial` alias. Unlike `LineBasicNodeMaterial` it needs a kind: `setupVariants()` adds statements to the program. `src/materials/line_dashed.rs`. |
+| fields | `scale`, `dash_size`, `gap_size`, `dash_offset` (three's defaults: 1, 3, 1, 0), the four nodes that replace them (`dash_scale_node`, `dash_size_node`, `gap_size_node`, `offset_node`), and `dashed` for the fat line. |
+| TSL | `dash_size()` and `gap_size()` (the `dashSize` / `gapSize` properties), `material_line_scale()`, `material_line_dash_size()`, `material_line_gap_size()`, `material_line_dash_offset()`. |
+| fat line | `mvpLine` and `alphaLine`'s `useDash` arms in `src/materials/line2.rs`: the `instanceDistanceStart` / `instanceDistanceEnd` attributes, trimmed with the segment at the near plane, the `lineDistance` varying property, and no round caps. |
+| loader | `ObjectLoader` reads a `LineDashedMaterial` with its `scale`, `dashSize` and `gapSize`. |
+
+The distances are the caller's to compute, as in three:
+`Line::compute_line_distances( &line )` for a hairline,
+`Line2::compute_line_distances( &line )` (or `LineSegments2`, `Wireframe`) for a
+fat one. A dashed material on a line without them reads 0 everywhere and draws
+solid, after the builder's "Vertex attribute not found" warning.
+
+### The gates
+
+No r188 page dashes on its first frame: `webgpu_lines_fat` and
+`webgpu_lines_fat_wireframe` build `matLineDashed` and keep it behind the GUI's
+`dashed` toggle. So there is no graded frame, and the gates are:
+
+* `tests/nodes_line_dashes.rs`, no GPU. `tools/dump-pages/line_dashes.html`
+  draws every dashed program once (the hairline with uniforms and with nodes;
+  the fat line in screen space with and without `alphaToCoverage`, in world
+  units, and with nodes), and three's modules for it are in
+  `tests/fixtures/line_dashes/`. The port's vertex `main` matches each in full
+  and its fragment `main` from the first statement, after the renumbering
+  `tests/nodes_line2_world_units.rs` already does.
+* `tests/renderer_line_dashes.rs`, through the renderer: the pattern on a
+  hairline pixel by pixel, each of the four uniforms changed between frames,
+  the four nodes, a dashed fat line across its whole width and without caps,
+  and a dashed world-units ribbon.
+
+### What the dumps settled
+
+* **`dashOffset` is a literal while it is 0.** `MaterialNode` reads the
+  material when the program is built: `( material.dashOffset ) ?
+  this.getFloat( scope ) : float( 0 )`. Both dashed materials do the same, so
+  the default program has `( nodeVarying + 0.0 )` and no fifth uniform, and
+  moving `dash_offset` off zero after the first frame needs
+  `set_needs_update()`, as it needs `needsUpdate` in three. The public
+  `material_line_dash_offset()` has no material in hand and is always the
+  uniform; same value.
+* **A dashed world-units ribbon has no coverage test.** `alphaLine` computes
+  the distance to the segment and then reads it only under `if ( ! useDash )`,
+  so three's builder emits none of it: the fragment stage is the two discards
+  and `alpha = 1.0`. `alphaToCoverage` therefore changes nothing there, and the
+  page's two world-units materials share one program in three's dump.
+* **`perspective` is named only by the ribbon.** `mvpLine`'s `perspective` is
+  read once in screen space and twice with world units. The port used to hoist
+  it in both; it now inlines it in screen space, as three's builder does.
+* **The varying order differs, and only the order.** Three registers an
+  explicit `varying()` when the material is set up and an attribute's varying
+  when it is generated, so `lineDistance` is `@location( 0 )` ahead of the
+  vertex colour; the port numbers in fragment-flow order (`docs/nodes.md` §8,
+  "Builtins before varyings"). Both stages of a program agree with each other.
