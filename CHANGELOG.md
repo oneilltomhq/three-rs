@@ -14,7 +14,10 @@ have their own sections after the release they ship with. The format follows [Ke
   `default_loading_manager()`, `Cache` and `loader_utils`. `CubeTextureLoader`
   and `HdrCubeTextureLoader` have a `set_manager` of their own; `GltfLoader`
   takes no manager yet.
-- `MtlLoader`, `StlLoader`, `XyzLoader` and `GcodeLoader`.
+- `MtlLoader`, `StlLoader`, `XyzLoader`, `GcodeLoader`, `PcdLoader`,
+  `VtkLoader` and `SvgLoader`.
+- `Color::set_style` and `Color::set_color_name`, for CSS colours.
+- `Curve::as_any`, to downcast the curves of a path.
 - `ObjLoader` reads lines, points and point clouds, and takes an MTL file's
   materials with `set_materials`.
 - `Error::Parse`, for a file a loader without a variant of its own rejects.

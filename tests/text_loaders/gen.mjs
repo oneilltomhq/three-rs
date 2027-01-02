@@ -1,6 +1,6 @@
-// Regenerates `oracle.json` from three.js' own MTLLoader, STLLoader, XYZLoader
-// and GCodeLoader, so `tests/loaders_text.rs` grades the Rust loaders against
-// the JavaScript ones rather than against themselves.
+// Regenerates `oracle.json` from three.js' own MTLLoader, STLLoader, XYZLoader,
+// GCodeLoader, PCDLoader and VTKLoader, so `tests/loaders_text.rs` grades the
+// Rust loaders against the JavaScript ones rather than against themselves.
 //
 //     node tests/text_loaders/gen.mjs   # THREE_JS_DIR, or ~/src/vendor/three.js
 //
@@ -8,6 +8,8 @@
 // loader copied to a temp file as `tests/obj/gen.mjs` does. MTLLoader's
 // textures come from a LoadingManager handler that notes the URL and makes an
 // empty texture.
+//
+// VTKLoader's XML half needs a DOMParser, so `chrome.mjs` runs that one.
 //
 // Files of the vendor tree are named, not copied. Synthetic inputs are in the
 // oracle, as text or as hex. Attributes are recorded as in
@@ -17,9 +19,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
+import { inChrome, THREE_DIR } from './chrome.mjs';
 
-const THREE_DIR = process.env.THREE_JS_DIR || path.join( os.homedir(), 'src/vendor/three.js' );
 const build = pathToFileURL( path.join( THREE_DIR, 'build/three.module.js' ) ).href;
 const THREE = await import( build );
 
@@ -38,6 +41,7 @@ const MTLLoader = await load( 'MTLLoader' );
 const STLLoader = await load( 'STLLoader' );
 const XYZLoader = await load( 'XYZLoader' );
 const GCodeLoader = await load( 'GCodeLoader' );
+const PCDLoader = await load( 'PCDLoader' );
 
 // STLLoader reports a face without one normal and three vertices.
 console.error = () => {};
@@ -223,6 +227,201 @@ const mtlCases = {
 	},
 };
 
+// PCD
+
+function pcd( data, littleEndian ) {
+
+	const loader = new PCDLoader();
+	loader.littleEndian = littleEndian;
+	const points = loader.parse( data );
+	const { size, sizeAttenuation, vertexColors } = points.material;
+	return { ...describeGeometry( points.geometry ), material: { size, sizeAttenuation, vertexColors } };
+
+}
+
+const pcdHeader = ( fields, size, type, count, points, data ) => `# .PCD v.7\nVERSION .7\nFIELDS ${ fields }\nSIZE ${ size }\nTYPE ${ type }\n${ count && `COUNT ${ count }\n` }WIDTH ${ points }\nHEIGHT 1\nDATA ${ data }\n`;
+const allFields = [ 'x y z _ rgb normal_x normal_y normal_z intensity label', '4 8 2 1 4 4 4 4 1 2', 'F F I U F F F F U I', '1 1 1 3 1 1 1 1 1 1' ];
+
+const pcdText = {
+	all_fields: pcdHeader( ...allFields, 2, 'ascii' ) + '1 2 3 9 9 9 4.2108e+06 0 0 1 0.5 -7\n-1 nan .5 9 9 9 2.3e-38 1 0 0 1 4294967297.9\n\n',
+	integer_rgb: pcdHeader( 'rgb x', '4 4', 'U F', '', 1, 'ascii' ) + '16744448 1\n4278190335 2 3\n',
+	crlf: ( pcdHeader( 'x y z', '4 4 4', 'F F F', '1 1 1', 1, 'ascii' ) + '1 2 3\n4 5\n' ).replaceAll( '\n', '\r\n' ),
+	only_label: pcdHeader( 'label', '4', 'U', '1', 1, 'ascii' ) + '3\nx\n',
+	lower_case: 'version .7\nfields x y z\nsize 4 4 4\ntype F F F\npoints 1\ndata ascii\n1 2 3\n',
+	unknown_data: pcdHeader( 'x y z', '4 4 4', 'F F F', '', 1, 'ASCII' ) + '1 2 3\n',
+};
+
+function pcdRow( view, at, values, little ) {
+
+	view.setFloat32( at, values[ 0 ], little );
+	view.setFloat64( at + 4, values[ 1 ], little );
+	view.setInt16( at + 12, values[ 2 ], little );
+	[ 10, 128, 255, 0 ].forEach( ( v, i ) => view.setUint8( at + 17 + i, v ) );
+	[ 0, 0.6, 0.8 ].forEach( ( v, i ) => view.setFloat32( at + 21 + i * 4, v, little ) );
+	view.setUint8( at + 33, values[ 3 ] );
+	view.setInt16( at + 34, values[ 4 ], little );
+
+}
+
+function pcdBinary( little ) {
+
+	const bytes = new Uint8Array( 36 * 2 + 5 );
+	const view = new DataView( bytes.buffer );
+	pcdRow( view, 0, [ 1.5, 0.1, - 300, 200, - 2 ], little );
+	pcdRow( view, 36, [ - 1.5, 1e300, 301, 1, 3 ], little );
+	return Buffer.concat( [ Buffer.from( pcdHeader( ...allFields, 2, 'binary' ) ), bytes ] );
+
+}
+
+// LZF by hand: a literal run, a short match that overlaps itself, a long one.
+function pcdCompressed() {
+
+	const values = Buffer.alloc( 12 );
+	[ 1, 2, 3 ].forEach( ( v, i ) => values.writeFloatLE( v, i * 4 ) );
+	const lzf = Buffer.from( [ 11, ...values, 1 << 5, 3, 7 << 5, 11, 11, 7 << 5 | 0, 0, 0 ] );
+	const length = 12 + 3 + 20 + 9;
+	const sizes = Buffer.alloc( 8 );
+	sizes.writeUInt32LE( lzf.length, 0 );
+	sizes.writeUInt32LE( length, 4 );
+	return Buffer.concat( [ Buffer.from( pcdHeader( 'x y z', '4 4 4', 'F F I', '1 1 1', 3, 'binary_compressed' ) ), sizes, lzf ] );
+
+}
+
+const pcdBytes = {
+	little_endian: [ pcdBinary( true ), true ],
+	big_endian: [ pcdBinary( false ), false ],
+	compressed: [ pcdCompressed(), true ],
+};
+
+// VTK
+
+// Upstream reads 250 bytes for the kind of file, and throws on a shorter file.
+const padding = `# ${ 'x'.repeat( 250 ) }`;
+const vtkHeader = ( kind ) => `# vtk DataFile Version 3.0\n${ padding.slice( 2, 192 ) }\n${ kind }\nDATASET POLYDATA\n`;
+const square = 'POINTS 4 float\n0 0 0 1 0 0\n1 1 0\n0 1 0\n';
+const vtkText = {
+	polygons: vtkHeader( 'ASCII' ) + square + 'POLYGONS 3 13\n4 0 1 2 3\n3 0 2 3\n2 0 1\n\nPOINT_DATA 4\nNORMALS n float\n0 0 1\n0 1 0 1 0 0\n0 0 -1\n',
+	strips: vtkHeader( 'ASCII' ) + square + 'TRIANGLE_STRIPS 1 5\n4 0 1 3 2\n',
+	point_colors: vtkHeader( 'ASCII' ) + square + 'POLYGONS 1 4\r\n3 0 1 2\r\nPOINT_DATA 4\nCOLOR_SCALARS c 3\n1 0 0\n0 0.5 0\n0 0 1\n.2 .2 .2\n',
+	cell_colors: vtkHeader( 'ASCII' ) + square + 'POLYGONS 2 8\n3 0 1 2\n3 0 2 3\nCELL_DATA 2\nCOLOR_SCALARS c 3\n1 0.5 0\n0 0 1\nLOOKUP_TABLE default\n',
+	both_data: vtkHeader( 'ASCII' ) + square + 'POLYGONS 1 4\n3 0 1 2\nCELL_DATA 1\nSCALARS s float 1\nLOOKUP_TABLE default\n5\nPOINT_DATA 4\nCOLOR_SCALARS c 3\n1 0 0 0 0.5 0 0 0 1 .2 .2 .2\nNORMALS n float\n0 0 1 0 0 1 0 0 1\n0 0 1\n',
+	only_points: vtkHeader( 'ASCII' ) + square,
+};
+
+const be = ( values, write ) => {
+
+	const bytes = Buffer.alloc( values.length * 4 );
+	values.forEach( ( v, i ) => bytes[ write ]( v, i * 4 ) );
+	return bytes;
+
+};
+
+const bytesOf = ( ...parts ) => Buffer.concat( parts.map( ( part ) => typeof part === 'string' ? Buffer.from( part ) : part ) );
+const squareXYZ = [ 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0.1 ];
+const squareNormals = [ 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0 ];
+const vtkBinary = {
+	binary_polygons: bytesOf( vtkHeader( 'BINARY' ), 'POINTS 4 float\n', be( squareXYZ, 'writeFloatBE' ), '\nPOLYGONS 2 9\n', be( [ 4, 0, 1, 2, 3, 3, 0, 2, 3 ], 'writeInt32BE' ), '\nPOINT_DATA 4\nNORMALS n float\n', be( squareNormals, 'writeFloatBE' ), '\n' ),
+	binary_strips: bytesOf( vtkHeader( 'BINARY' ), 'POINTS 4 float\n', be( squareXYZ, 'writeFloatBE' ), '\nTRIANGLE_STRIPS 2 9\n', be( [ 4, 0, 1, 3, 2, 3, 0, 1, 2 ], 'writeInt32BE' ), '\n' ),
+};
+
+const f32 = ( values ) => Buffer.from( new Float32Array( values ).buffer );
+const i32 = ( values ) => Buffer.from( new Int32Array( values ).buffer );
+const i64 = ( values ) => Buffer.from( new BigInt64Array( values.map( BigInt ) ).buffer );
+const head = ( values, type ) => ( type === 'UInt64' ? Buffer.from( new BigUint64Array( values.map( BigInt ) ).buffer ) : Buffer.from( new Uint32Array( values ).buffer ) );
+const plain = ( type ) => ( bytes ) => Buffer.concat( [ head( [ bytes.length ], type ), bytes ] ).toString( 'base64' );
+const deflated = ( type, blockSize = 16 ) => ( bytes ) => {
+
+	const blocks = [];
+	for ( let i = 0; i < bytes.length; i += blockSize ) blocks.push( zlib.deflateSync( bytes.subarray( i, i + blockSize ) ) );
+	return head( [ blocks.length, blockSize, bytes.length % blockSize, ...blocks.map( ( b ) => b.length ) ], type ).toString( 'base64' ) + Buffer.concat( blocks ).toString( 'base64' );
+
+};
+
+function vtp( { attributes = '', encode, integers = 'Int32', faces = 'Polys', connectivity = [ 0, 1, 2, 3, 0, 2, 3 ], offsets = [ 4, 7 ], appended = false } ) {
+
+	const chunks = [];
+	let length = 0;
+	const array = ( name, type, components, values ) => {
+
+		let format = 'ascii', content = `\n  ${ values.join( ' ' ) }\n `, offset = '';
+		if ( encode ) {
+
+			content = encode( type === 'Float32' ? f32( values ) : type === 'Int64' ? i64( values ) : i32( values ) );
+			format = 'binary';
+
+		}
+
+		if ( appended ) {
+
+			chunks.push( content );
+			offset = ` offset="${ length }"`;
+			length += content.length;
+			format = 'appended';
+			content = '';
+
+		}
+
+		return `<DataArray type="${ type }" Name="${ name }" NumberOfComponents="${ components }" format="${ format }"${ offset }>${ content }</DataArray>\n`;
+
+	};
+
+	const count = ( name ) => name === faces ? offsets.length : 0;
+	return `<?xml version="1.0"?>
+<!-- ${ padding.slice( 2 ) } -->
+<VTKFile type="PolyData" version="1.0" byte_order="LittleEndian"${ attributes }>
+<PolyData>
+<Piece NumberOfPoints="4" NumberOfVerts="0" NumberOfLines="0" NumberOfStrips="${ count( 'Strips' ) }" NumberOfPolys="${ count( 'Polys' ) }">
+<PointData Scalars="s" Normals="n">
+${ array( 's', 'Float32', 1, [ 1, 2, 3, 4 ] ) }${ array( 'n', 'Float32', 3, squareNormals ) }</PointData>
+<Points>
+${ array( 'Points', 'Float32', 3, squareXYZ ) }</Points>
+<${ faces }>
+${ array( 'connectivity', integers, 1, connectivity ) }${ array( 'offsets', integers, 1, offsets ) }</${ faces }>
+</Piece>
+</PolyData>
+${ appended ? `<AppendedData encoding="base64">\n_${ chunks.join( '' ) }\n</AppendedData>\n` : '' }</VTKFile>
+`;
+
+}
+
+const compressor = ' compressor="vtkZLibDataCompressor"';
+const vtkXml = {
+	xml_ascii: vtp( {} ),
+	xml_ascii_int64: vtp( { integers: 'Int64' } ),
+	xml_strip: vtp( { faces: 'Strips', connectivity: [ 0, 1, 3, 2 ], offsets: [ 4 ] } ),
+	xml_strips: vtp( { faces: 'Strips', connectivity: [ 0, 1, 3, 2, 1, 2, 3 ], offsets: [ 4, 7 ] } ),
+	xml_binary: vtp( { attributes: ' header_type="UInt32"', encode: plain( 'UInt32' ) } ),
+	xml_binary_int64: vtp( { attributes: ' header_type="UInt64"', encode: plain( 'UInt64' ), integers: 'Int64' } ),
+	xml_compressed: vtp( { attributes: ` header_type="UInt32"${ compressor }`, encode: deflated( 'UInt32' ) } ),
+	xml_compressed_int64: vtp( { attributes: ` header_type="UInt64"${ compressor }`, encode: deflated( 'UInt64', 24 ), integers: 'Int64' } ),
+	xml_appended: vtp( { attributes: ' header_type="UInt32"', encode: plain( 'UInt32' ), appended: true } ),
+	xml_appended_compressed: vtp( { attributes: ` header_type="UInt32"${ compressor }`, encode: deflated( 'UInt32' ), appended: true } ),
+};
+
+// All of VTK in Chrome, for one path. Each case goes over as base64 and comes
+// back as the arrays.
+const vtkInputs = Object.entries( { ...vtkText, ...vtkBinary, ...vtkXml } );
+const vtkOutputs = await inChrome( async ( inputs ) => {
+
+	const { VTKLoader } = await import( '/examples/jsm/loaders/VTKLoader.js' );
+	return inputs.map( ( base64 ) => {
+
+		const geometry = new VTKLoader().parse( Uint8Array.from( atob( base64 ), ( c ) => c.charCodeAt( 0 ) ).buffer );
+		const attributes = Object.entries( geometry.attributes ).map( ( [ name, { array, itemSize } ] ) => [ name, itemSize, Array.from( new Uint32Array( array.buffer, array.byteOffset, array.length ) ) ] );
+		return { attributes, index: geometry.index && Array.from( geometry.index.array ) };
+
+	} );
+
+}, vtkInputs.map( ( [ , input ] ) => Buffer.from( input ).toString( 'base64' ) ) );
+const vtk = Object.fromEntries( vtkInputs.map( ( [ name, input ], i ) => {
+
+	const geometry = new THREE.BufferGeometry();
+	const { attributes, index } = vtkOutputs[ i ];
+	for ( const [ attribute, itemSize, words ] of attributes ) geometry.setAttribute( attribute, new THREE.BufferAttribute( new Float32Array( new Uint32Array( words ).buffer ), itemSize ) );
+	return [ name, { ...( typeof input === 'string' ? { text: input } : { hex: input.toString( 'hex' ) } ), index, ...describeGeometry( geometry ) } ];
+
+} ) );
+
 const cases = ( inputs, run ) => Object.fromEntries( Object.entries( inputs ).map( ( [ name, input ] ) => [ name, run( input ) ] ) );
 const files = ( names, run ) => Object.fromEntries( names.map( ( name ) => [ name, run( read( name ) ) ] ) );
 
@@ -242,6 +441,14 @@ const oracle = {
 			...cases( stlBinary, ( bytes ) => ( { hex: bytes.toString( 'hex' ), ...stl( arrayBuffer( bytes ) ) } ) ),
 		},
 	},
+	pcd: {
+		files: files( [ 'ascii/simple', 'binary/Zaghetto', 'binary/Zaghetto_8bit', 'binary_compressed/pcl_logo' ].map( ( name ) => `pcd/${ name }.pcd` ), ( bytes ) => pcd( arrayBuffer( bytes ), true ) ),
+		synthetic: {
+			...cases( pcdText, ( text ) => ( { text, littleEndian: true, ...pcd( arrayBuffer( Buffer.from( text ) ), true ) } ) ),
+			...cases( pcdBytes, ( [ bytes, littleEndian ] ) => ( { hex: bytes.toString( 'hex' ), littleEndian, ...pcd( arrayBuffer( bytes ), littleEndian ) } ) ),
+		},
+	},
+	vtk: { synthetic: vtk },
 	mtl: {
 		base,
 		files: files( [ 'obj/female02/female02.mtl', 'obj/male02/male02.mtl', 'obj/walt/WaltHead.mtl' ], ( bytes ) => mtl( decode( bytes ) ) ),

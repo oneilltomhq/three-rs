@@ -29,10 +29,13 @@ pub mod meshopt;
 mod mtl_loader;
 mod obj_loader;
 mod object_loader;
+mod pcd_loader;
 mod ply_loader;
 mod stl_loader;
+mod svg_loader;
 pub(crate) mod texture_loader;
 mod ultra_hdr_loader;
+mod vtk_loader;
 mod xyz_loader;
 
 pub use buffer_geometry_loader::BufferGeometryLoader;
@@ -58,8 +61,15 @@ pub use lut_image_loader::{LutImage, LutImageLoader};
 pub use mtl_loader::{MaterialCreator, MtlLoader, MtlMaterialOptions};
 pub use obj_loader::{Obj, ObjLoader};
 pub use object_loader::ObjectLoader;
+pub use pcd_loader::PcdLoader;
 pub use ply_loader::PlyLoader;
 pub use stl_loader::{Stl, StlLoader};
+pub use svg_loader::{
+    StrokeBuffers, StrokeLineCap, StrokeLineJoin, SvgData, SvgGradient, SvgGradientKind,
+    SvgGradientStop, SvgGradientUnits, SvgLoader, SvgNode, SvgPath, SvgSpreadMethod, SvgStyle,
+    SvgUnit,
+};
 pub use texture_loader::TextureLoader;
 pub use ultra_hdr_loader::{UltraHdrData, UltraHdrLoader, UltraHdrMetadata, UltraHdrTexData};
+pub use vtk_loader::VtkLoader;
 pub use xyz_loader::XyzLoader;

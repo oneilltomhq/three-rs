@@ -24,10 +24,10 @@ This matrix judges every exported name in three.js r188 (ef8cc643) — `src/`, t
 | nodes | 142 | 106 | 26 | 4 | 6 | 78% |
 | tsl | 702 | 589 | 55 | 33 | 25 | 87% |
 | addons/controls | 11 | 1 | 6 | 4 | 0 | 9% |
-| addons/loaders | 73 | 15 | 6 | 52 | 0 | 21% |
+| addons/loaders | 73 | 18 | 6 | 49 | 0 | 25% |
 | addons/postprocessing | 24 | 0 | 0 | 0 | 24 | — |
 | addons/other | 107 | 27 | 7 | 51 | 22 | 32% |
-| **total** | **1340** | **922** | **139** | **164** | **115** | **75%** |
+| **total** | **1340** | **925** | **139** | **161** | **115** | **76%** |
 
 TSL by family:
 
@@ -709,7 +709,7 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `MaterialXLoader` | Absent | — | — | mx_* TSL library exists (src/nodes/materialx), loader does not |
 | `NRRDLoader` | Absent | — | — |  |
 | `OBJLoader` | Partial | ObjLoader (src/loaders/obj_loader.rs:65) | tests/loaders_obj.rs (byte oracle against three's parse under node); webgpu_postprocessing_outline (graded) | an object of lines or points with several materials is refused; usemtl names not carried onto materials |
-| `PCDLoader` | Absent | — | — |  |
+| `PCDLoader` | Present | PcdLoader (src/loaders/pcd_loader.rs:29) | tests/loaders_text.rs (bit oracle against three's parse under node) | ASCII, binary and compressed |
 | `PDBLoader` | Absent | — | — |  |
 | `PLYLoader` | Present | PlyLoader (src/loaders/ply_loader.rs:51) | tests/loaders_ply.rs; webgpu_lights_spotlight (graded) | lenient, as three's |
 | `PVRLoader` | Absent | — | — |  |
@@ -717,7 +717,7 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `SPLATLoader` | Absent | — | — |  |
 | `SPZLoader` | Absent | — | — |  |
 | `STLLoader` | Present | StlLoader, Stl (src/loaders/stl_loader.rs:39) | tests/loaders_text.rs (bit oracle against three's parse under node) | ASCII and binary, colours included |
-| `SVGLoader` | Absent | — | — |  |
+| `SVGLoader` | Present | SvgLoader (src/loaders/svg_loader.rs:325) | tests/loaders_svg.rs (bit oracle against three's loader in Chrome, over every vendor SVG) | no DOM: data.xml is left out and userData.node is the element's name and attributes; gradient textures computed rather than drawn on a canvas; malformed XML is an error |
 | `TDSLoader` | Absent | — | — |  |
 | `TGALoader` | Absent | — | — |  |
 | `TIFFLoader` | Absent | — | — |  |
@@ -727,7 +727,7 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `UltraHDRLoader` | Present | UltraHdrLoader (src/loaders/ultra_hdr_loader.rs:191) | webgpu_loader_gltf, webgpu_custom_fog_background | ICC profile ignored (as upstream) |
 | `VOXLoader` | Absent | — | — |  |
 | `VRMLLoader` | Absent | — | — |  |
-| `VTKLoader` | Absent | — | — |  |
+| `VTKLoader` | Present | VtkLoader (src/loaders/vtk_loader.rs:39) | tests/loaders_text.rs (bit oracle against three's parse in Chrome) | legacy ASCII and binary, XML `.vtp`; a .vtp of several Pieces is an error rather than an empty geometry |
 | `XYZLoader` | Present | XyzLoader (src/loaders/xyz_loader.rs:18) | tests/loaders_text.rs (bit oracle against three's parse under node) |  |
 | `ColladaComposer` | Absent | — | — |  |
 | `ColladaParser` | Absent | — | — |  |

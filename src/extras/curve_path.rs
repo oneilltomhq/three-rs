@@ -155,6 +155,10 @@ impl<P: LineVector> CurvePath<P> {
 impl<P: CurveVector> Curve for CurvePath<P> {
     type Point = P;
 
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn type_name(&self) -> &'static str {
         "CurvePath"
     }
@@ -288,6 +292,10 @@ macro_rules! delegate_curve_path {
     ($ty:ty, $field:ident, $point:ty, $name:literal) => {
         impl $crate::extras::Curve for $ty {
             type Point = $point;
+
+            fn as_any(&self) -> Option<&dyn std::any::Any> {
+                Some(self)
+            }
 
             fn type_name(&self) -> &'static str {
                 $name

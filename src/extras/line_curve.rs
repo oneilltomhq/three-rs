@@ -60,6 +60,10 @@ line_vector!(Vector3, "LineCurve3");
 impl<P: LineVector> Curve for LineCurve<P> {
     type Point = P;
 
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn type_name(&self) -> &'static str {
         P::TYPE_NAME
     }

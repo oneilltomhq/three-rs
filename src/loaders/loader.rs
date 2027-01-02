@@ -214,10 +214,13 @@ mod implementations {
         LutImageLoader => LutImage,
         MtlLoader => MaterialCreator,
         ObjLoader => Obj,
+        PcdLoader => ObjectRef,
         PlyLoader => BufferGeometry,
         StlLoader => Stl,
+        SvgLoader => SvgData,
         TextureLoader => Texture,
         UltraHdrLoader => Texture,
+        VtkLoader => BufferGeometry,
         XyzLoader => BufferGeometry,
     }
 }
