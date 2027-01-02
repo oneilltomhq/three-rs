@@ -26,8 +26,8 @@ This matrix judges every exported name in three.js r188 (ef8cc643) — `src/`, t
 | addons/controls | 11 | 1 | 6 | 4 | 0 | 9% |
 | addons/loaders | 73 | 15 | 6 | 52 | 0 | 21% |
 | addons/postprocessing | 24 | 0 | 0 | 0 | 24 | — |
-| addons/other | 107 | 27 | 7 | 51 | 22 | 32% |
-| **total** | **1340** | **922** | **139** | **164** | **115** | **75%** |
+| addons/other | 107 | 34 | 8 | 43 | 22 | 40% |
+| **total** | **1340** | **929** | **140** | **156** | **115** | **76%** |
 
 TSL by family:
 
@@ -342,7 +342,7 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `GridHelper` | Present | GridHelper (src/helpers/grid_helper.rs:22) | tests/scene_webgpu_materials.rs; webgpu_materials, webgpu_particles |  |
 | `PolarGridHelper` | Present | PolarGridHelper (src/helpers/polar_grid_helper.rs:22) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 3 scenarios, 1e-9, geometry 1e-6 relative; node for node); tests/helpers.rs | `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
 | `DirectionalLightHelper` | Present | DirectionalLightHelper (src/helpers/directional_light_helper.rs:25) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 2 scenarios, 1e-9, geometry 1e-6 relative; node for node); tests/helpers.rs | three's one material shared by both lines is a clone per line; update() writes both, so it differs only when a caller mutates one line's material directly; `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
-| `CameraHelper` | Partial | CameraHelper (src/helpers/camera_helper.rs:27) | webgpu_camera (#[ignore]d, ungraded) | no graded check: webgpu_camera is ignored because three fails its own reference here |
+| `CameraHelper` | Partial | CameraHelper (src/helpers/camera_helper.rs:27) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 2 scenarios, 1e-9, geometry 1e-6 relative; node for node); tests/helpers.rs; webgpu_camera (#[ignore]d, ungraded) | an `OrthographicCamera`'s helper copies the camera's world matrix once and does not follow it (the camera has no scene-graph node to share it from); `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
 | `BoxHelper` | Present | BoxHelper (src/helpers/box_helper.rs:31) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 2 scenarios, 1e-9, geometry 1e-6 relative; node for node); tests/helpers.rs | copy() not ported (the port has no Object3D.copy to extend); `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
 | `Box3Helper` | Partial | Box3Helper (src/helpers/box3_helper.rs:32) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 1 scenario, 1e-9, geometry 1e-6 relative; node for node); tests/helpers.rs | updateMatrixWorld override is an explicit `update_matrix_world(force)` the caller runs each frame (after the graph update, before render); three's renderer runs it for you, so a scene that only adds the helper and renders draws it as a unit box at the origin, not around its box; `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
 | `PlaneHelper` | Partial | PlaneHelper (src/helpers/plane_helper.rs:29) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 1 scenario, 1e-9, geometry 1e-6 relative; node for node); tests/helpers.rs | updateMatrixWorld override is an explicit `update_matrix_world(force)` the caller runs each frame (after the graph update, before render); three's renderer runs it for you, so a scene that only adds the helper and renders draws it without its plane's orientation, offset and size; `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
@@ -784,7 +784,7 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 
 ## addons/other
 
-107 rows: 27 Present, 7 Partial, 51 Absent, 22 N.A..
+107 rows: 34 Present, 8 Partial, 43 Absent, 22 N.A..
 
 | three.js name | verdict | three-rs symbol | verified by | note |
 |---|---|---|---|---|
@@ -841,7 +841,7 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `EdgeSplitModifier` | Absent | — | — |  |
 | `SimplifyModifier` | Absent | — | — |  |
 | `TessellateModifier` | Absent | — | — |  |
-| `Capsule` | Absent | — | — | raw hit is core CapsuleGeometry, not the math Capsule |
+| `Capsule` | Present | addons::math::Capsule (src/addons/math/capsule.rs) | tests/helpers_core.rs (three's class under node: intersectsBox, translate and getCenter through six `capsuleIntersect` calls, 1e-9) |  |
 | `ColorConverter` | Absent | — | — |  |
 | `ColorSpaces` | Absent | — | — | Display P3/Rec2020/extended sRGB absent; ColorSpace enum has NoColorSpace/Srgb/LinearSrgb only (src/math/color_management.rs:55) |
 | `ConvexHull` | Absent | — | — |  |
@@ -849,7 +849,7 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `Lut` | Absent | — | — |  |
 | `MeshSurfaceSampler` | Absent | — | — |  |
 | `OBB` | Absent | — | — |  |
-| `Octree` | Absent | — | — |  |
+| `Octree` | Present | addons::math::Octree (src/addons/math/octree.rs) | tests/helpers_core.rs (three's class under node: every box, and six ray, sphere, box and capsule intersections, 1e-9); tests/addons_octree.rs | no intersection is `None`, not `false` |
 | `SimplexNoise` | Present | addons::simplex_noise::SimplexNoise (src/addons/simplex_noise.rs:79) | unit test against three's JS (2D/3D/4D, seeded); DenoiseNode's noise texture | takes its random source as an argument (three reads `Math.random`) |
 | `ConvexObjectBreaker` | Absent | — | — |  |
 | `GPUComputationRenderer` | N.A. | — | — | WebGL-only |
@@ -869,21 +869,21 @@ Ported, `#[ignore]`d. Each row gives three's own score against its reference JPE
 | `TubePainter` | Absent | — | — |  |
 | `Volume` | Absent | — | — | raw hit webgpu_volume_perlin does not use Volume |
 | `VolumeSlice` | Absent | — | — |  |
-| `AnimationPathHelper` | Absent | — | — |  |
+| `AnimationPathHelper` | Present | AnimationPathHelper (src/addons/helpers/animation_path_helper.rs) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 3 scenarios, 1e-9, geometry 1e-6 relative; node for node) | finds the object's track by `name`, not `uuid` (the port's objects have none); updateMatrixWorld override is an explicit `update_matrix_world(force)`; `root` and `clip` fields not kept; `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
 | `LightProbeGridHelper` | Present | LightProbeGridHelper (src/addons/helpers.rs) | webgpu_lightprobes (graded) |  |
 | `LightProbeGridHelperWebGL` | N.A. | — | — | WebGL-only |
 | `LightProbeHelper` | N.A. | — | — | WebGL-only |
 | `LightProbeHelperGPU` | N.A. | — | — | a deprecated stub in three at r188, and in the port (src/addons/helpers.rs) |
 | `LightProbeGenerator` | N.A. | — | — | a deprecated stub in three at r188, and in the port (src/addons/lights.rs) |
-| `OctreeHelper` | Absent | — | — |  |
+| `OctreeHelper` | Present | OctreeHelper (src/addons/helpers/octree_helper.rs) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 1 scenario, 1e-9, geometry 1e-6 relative; node for node); tests/view_helper_frames.rs | `update` takes the octree, which the application owns; `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
 | `PositionalAudioHelper` | N.A. | — | — | audio DOM |
-| `RapierHelper` | Absent | — | — |  |
+| `RapierHelper` | Present | RapierHelper (src/addons/helpers/rapier_helper.rs) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 1 scenario, 1e-9, geometry 1e-6 relative; node for node); tests/view_helper_frames.rs | `update` takes what `world.debugRender()` returns, as the crate does not depend on Rapier; dispose() not ported (freed on drop) |
 | `RectAreaLightHelper` | Present | RectAreaLightHelper (src/addons/helpers.rs) | webgpu_lights_rectarealight (ungraded) |  |
 | `TextureHelper` | N.A. | — | — | WebGL-only |
 | `TextureHelperGPU` | Present | TextureHelper (src/addons/texture_helper.rs:70) | webgpu_rendertarget_2d-array_3d (ungraded); tests/nodes_render_target_layers_wgsl.rs |  |
-| `VertexNormalsHelper` | Absent | — | — |  |
-| `VertexTangentsHelper` | Absent | — | — |  |
-| `ViewHelper` | Absent | — | — |  |
+| `VertexNormalsHelper` | Present | VertexNormalsHelper (src/addons/helpers/vertex_normals_helper.rs) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 2 scenarios, 1e-9, geometry 1e-6 relative; node for node) | `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
+| `VertexTangentsHelper` | Present | VertexTangentsHelper (src/addons/helpers/vertex_tangents_helper.rs) | tests/helpers_core.rs (three's class under node via tools/helpers_reference.mjs, 2 scenarios, 1e-9, geometry 1e-6 relative; node for node) | `BufferGeometry.computeTangents()` is not ported, so the geometry has to bring its tangents; `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
+| `ViewHelper` | Partial | ViewHelper (src/addons/helpers/view_helper.rs) | tests/helpers_core.rs (three's class under node: graph, viewport, and a 17 x 17 grid of clicks with the camera turn each starts, 1e-9); tests/view_helper_frames.rs | labels need a typeface.json `Font` from the caller, where three draws a CSS font; the camera's `Object3D` is an argument and the canvas size is set by the host; `toneMapped: false` dropped (no tone-mapping switch on the port's materials); dispose() not ported (freed on drop) |
 | `ColorEnvironment` | Absent | — | — |  |
 | `DebugEnvironment` | Absent | — | — |  |
 | `RoomEnvironment` | Present | RoomEnvironment (src/environments/room_environment.rs:38) | tests/room_environment.rs; webgpu_postprocessing_sobel |  |

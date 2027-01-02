@@ -1,4 +1,5 @@
-// Runs three.js' own core helpers (`src/helpers/`) under node and prints, as
+// Runs three.js' own core helpers (`src/helpers/`), and the addon helpers that
+// need no WebGL (`examples/jsm/helpers/`), under node and prints, as
 // JSON, what each one builds: for every scenario and stage, the helper's
 // scene-graph subtree with each node's type, transform, matrices, geometry
 // (every attribute array and the index) and material settings.
@@ -14,7 +15,9 @@
 // The helpers need no DOM and no renderer, so the classes are taken straight
 // from the checkout's ES build. "Rendering" is `root.updateMatrixWorld()`,
 // which is where `Box3Helper`, `PlaneHelper` and `SkeletonHelper` run their
-// `updateMatrixWorld` overrides.
+// `updateMatrixWorld` overrides. `ViewHelper` is the exception: it draws its
+// discs on a 2D canvas, which is a stub here, and its `render()` is given a
+// renderer that only records the viewport.
 //
 // Each scenario's inputs are spelled out here and again in the Rust test; a
 // change to one is a change to both.
@@ -26,6 +29,8 @@ import { pathToFileURL } from 'url';
 const threeDir = process.argv[ 2 ] || process.env.THREE_JS_DIR || path.join( os.homedir(), 'src/vendor/three.js' );
 const THREE = await import( pathToFileURL( path.join( threeDir, 'build/three.module.js' ) ).href );
 
+const jsm = ( file ) => import( pathToFileURL( path.join( threeDir, 'examples/jsm', file ) ).href );
+
 // The port tracks three.js r188, the pinned release; another revision's
 // helpers are not the reference.
 if ( THREE.REVISION !== '188' ) throw new Error( `expected three.js r188, ${ threeDir } is r${ THREE.REVISION }` );
@@ -36,7 +41,20 @@ const {
 	DirectionalLight, HemisphereLight, PointLight, SpotLight,
 	AxesHelper, ArrowHelper, BoxHelper, Box3Helper, PlaneHelper, PolarGridHelper,
 	DirectionalLightHelper, HemisphereLightHelper, PointLightHelper, SpotLightHelper, SkeletonHelper,
+	CameraHelper, PerspectiveCamera, OrthographicCamera, WebGPUCoordinateSystem,
+	AnimationClip, VectorKeyframeTrack, InterpolateSmooth, Ray, Sphere, Float32BufferAttribute,
 } = THREE;
+
+// The addons import 'three', which is this package's own name inside the
+// checkout and so resolves to the build above.
+const { AnimationPathHelper } = await jsm( 'helpers/AnimationPathHelper.js' );
+const { OctreeHelper } = await jsm( 'helpers/OctreeHelper.js' );
+const { RapierHelper } = await jsm( 'helpers/RapierHelper.js' );
+const { VertexNormalsHelper } = await jsm( 'helpers/VertexNormalsHelper.js' );
+const { VertexTangentsHelper } = await jsm( 'helpers/VertexTangentsHelper.js' );
+const { ViewHelper } = await jsm( 'helpers/ViewHelper.js' );
+const { Octree } = await jsm( 'math/Octree.js' );
+const { Capsule } = await jsm( 'math/Capsule.js' );
 
 function material( m ) {
 
@@ -57,6 +75,8 @@ function material( m ) {
 		wireframe: m.wireframe === true,
 		fog: m.fog,
 		toneMapped: m.toneMapped,
+		// `PointsMaterial` alone.
+		...( m.isPointsMaterial ? { size: m.size, sizeAttenuation: m.sizeAttenuation } : {} ),
 	};
 
 }
@@ -88,11 +108,12 @@ function dump( object ) {
 		scale: object.scale.toArray(),
 		matrix: object.matrix.toArray(),
 		matrixWorld: object.matrixWorld.toArray(),
-		geometry: geometry( object.geometry ),
+		// Every sprite shares three's one interleaved quad.
+		geometry: object.isSprite ? null : geometry( object.geometry ),
 		// Only what draws: `HemisphereLightHelper` also keeps its octahedron's
 		// material as `this.material` on the plain `Object3D`, which the port
 		// leaves on the mesh (the scenario checks the two are one object).
-		material: object.isMesh || object.isLine ? material( object.material ) : null,
+		material: object.isMesh || object.isLine || object.isPoints || object.isSprite ? material( object.material ) : null,
 		children: object.children.map( dump ),
 	};
 
@@ -550,6 +571,277 @@ scenarios.skeleton_skinned = ( () => {
 	root.updateMatrixWorld();
 
 	return { built, colored, posed: dump( helper ) };
+
+} )();
+
+// CameraHelper ---------------------------------------------------------------
+
+function cameraHelper( camera ) {
+
+	const root = transformedRoot();
+	camera.coordinateSystem = WebGPUCoordinateSystem;
+	camera.updateProjectionMatrix();
+	camera.position.set( 1, 2, 3 );
+	camera.lookAt( 0, 0, 0 );
+	camera.updateMatrixWorld();
+	const helper = new CameraHelper( camera );
+	root.add( helper );
+	root.updateMatrixWorld();
+	const built = dump( helper );
+
+	camera.zoom = 2;
+	camera.updateProjectionMatrix();
+	helper.update();
+	helper.setColors( ...[ 0x112233, 0x445566, 0x778899, 0xaabbcc, 0xddeeff ].map( ( hex ) => new Color( hex ) ) );
+
+	return { built, updated: dump( helper ) };
+
+}
+
+scenarios.camera_perspective = cameraHelper( new PerspectiveCamera( 60, 1.5, 0.5, 20 ) );
+scenarios.camera_orthographic = cameraHelper( new OrthographicCamera( - 2, 3, 1.5, - 1, 0.5, 20 ) );
+
+// VertexNormalsHelper, VertexTangentsHelper ----------------------------------
+
+function vertexHelper( Helper, ...args ) {
+
+	const root = transformedRoot();
+	const box = new BoxGeometry( 1, 2, 3 );
+	// The port has no `computeTangents()`; any vectors do.
+	const tangents = [];
+	for ( let i = 0; i < 24; i ++ ) tangents.push( i % 3 - 1, i % 5 * 0.25, 0.5, 1 );
+	box.setAttribute( 'tangent', new Float32BufferAttribute( tangents, 4 ) );
+	const mesh = new Mesh( box, new MeshBasicMaterial() );
+	mesh.position.set( 1, 2, 3 );
+	mesh.rotation.set( 0.3, 0.4, 0.5 );
+	mesh.scale.set( 1, 2, 0.5 );
+	root.add( mesh );
+	root.updateMatrixWorld();
+
+	const helper = new Helper( mesh, ...args );
+	helper.updateMatrixWorld();
+	const built = dump( helper );
+
+	mesh.position.set( - 2, 0, 1 );
+	mesh.scale.set( - 1, 1, 3 );
+	helper.size = 0.5;
+	helper.update();
+
+	return { built, moved: dump( helper ) };
+
+}
+
+scenarios.vertex_normals = vertexHelper( VertexNormalsHelper );
+scenarios.vertex_normals_colored = vertexHelper( VertexNormalsHelper, 2.5, 0x3366ff );
+scenarios.vertex_tangents = vertexHelper( VertexTangentsHelper );
+scenarios.vertex_tangents_colored = vertexHelper( VertexTangentsHelper, 2.5, 0x3366ff );
+
+// AnimationPathHelper --------------------------------------------------------
+
+// The track is named for the object's uuid here and its name in the port.
+function animatedObject( interpolation ) {
+
+	const root = transformedRoot();
+	const parent = new Group();
+	parent.position.set( 0, 1, 0 );
+	parent.rotation.set( 0, 0.5, 0 );
+	const object = new Object3D();
+	parent.add( object );
+	root.add( parent );
+	const track = new VectorKeyframeTrack( object.uuid + '.position', [ 0, 0.5, 2 ], [ 0, 0, 0, 1, 2, 3, - 1, 4, 0.5 ], interpolation );
+	const clip = new AnimationClip( 'move', - 1, [ new VectorKeyframeTrack( object.uuid + '.scale', [ 0 ], [ 1, 1, 1 ] ), track ] );
+	return { root, parent, object, clip };
+
+}
+
+scenarios.animation_path = ( () => {
+
+	const { root, parent, object, clip } = animatedObject();
+	const helper = new AnimationPathHelper( root, clip, object );
+	root.add( helper );
+	root.updateMatrixWorld();
+	const built = dump( helper );
+
+	parent.position.set( 2, 0, - 1 );
+	helper.setColor( 0x123456 );
+	helper.setMarkerColor( 0xabcdef );
+	root.updateMatrixWorld();
+
+	return { built, moved: dump( helper ) };
+
+} )();
+
+scenarios.animation_path_options = ( () => {
+
+	const { root, object, clip } = animatedObject( InterpolateSmooth );
+	const markers = new AnimationPathHelper( root, clip, object, { color: 0x0000ff, markerColor: 0xffff00, divisions: 7, markerSize: 9 } );
+	markers.updateMatrixWorld();
+	const line = new AnimationPathHelper( root, clip, object, { divisions: 3, showMarkers: false } );
+	line.updateMatrixWorld();
+
+	return { markers: dump( markers ), line: dump( line ) };
+
+} )();
+
+scenarios.animation_path_no_track = ( () => {
+
+	const { root, clip } = animatedObject();
+	const warn = console.warn;
+	console.warn = () => {};
+	const helper = new AnimationPathHelper( root, clip, new Object3D() );
+	console.warn = warn;
+	root.add( helper );
+	root.updateMatrixWorld();
+
+	return { built: dump( helper ) };
+
+} )();
+
+// RapierHelper ---------------------------------------------------------------
+
+scenarios.rapier = ( () => {
+
+	const world = { debugRender: () => ( {
+		vertices: new Float32Array( [ 0, 0, 0, 1, 2, 3, 1, 2, 3, - 1, 0, 0.5 ] ),
+		colors: new Float32Array( [ 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0.5, 0, 1, 0, 0.5 ] ),
+	} ) };
+	const helper = new RapierHelper( world );
+	helper.update();
+
+	return { updated: dump( helper ) };
+
+} )();
+
+// Octree, OctreeHelper -------------------------------------------------------
+
+scenarios.octree = ( () => {
+
+	// No `rotation`: see the port's side for why.
+	const root = new Object3D();
+	root.position.set( 0.25, - 1, 2 );
+	root.quaternion.set( 0.1, 0.7, 0.1, 0.7 );
+	root.scale.set( 1.5, 1.5, 1.5 );
+	const floor = new Mesh( new BoxGeometry( 6, 1, 6, 3, 1, 3 ), new MeshBasicMaterial() );
+	floor.position.set( 0, - 1, 0 );
+	const ball = new Mesh( new SphereGeometry( 1.5, 12, 8 ).toNonIndexed(), new MeshBasicMaterial() );
+	ball.position.set( 1, 1, 0 );
+	const hidden = new Mesh( new SphereGeometry( 20 ), new MeshBasicMaterial() );
+	hidden.layers.set( 3 );
+	root.add( floor, ball, hidden );
+
+	const octree = new Octree().fromGraphNode( root );
+	const helper = new OctreeHelper( octree );
+	const built = dump( helper );
+
+	// The world position of a point in the root's space.
+	const at = ( x, y, z ) => new Vector3( x, y, z ).applyMatrix4( root.matrixWorld );
+	const contact = ( hit ) => hit === false ? null : { normal: hit.normal.toArray(), depth: hit.depth };
+
+	const rays = [], spheres = [], boxes = [], capsules = [];
+	for ( const [ x, y, z ] of [ [ 0, 0, 0 ], [ 1, 2.2, 0.3 ], [ - 2, - 0.4, 1 ], [ 2.9, - 0.6, - 2.8 ], [ - 1, 9, 0 ], [ 2, 1, 0.7 ] ] ) {
+
+		const hit = octree.rayIntersect( new Ray( at( x, y + 5, z ), new Vector3( 0.05, - 1, 0.1 ).normalize() ) );
+		rays.push( hit === false ? null : {
+			distance: hit.distance, position: hit.position.toArray(),
+			triangle: [ ...hit.triangle.a, ...hit.triangle.b, ...hit.triangle.c ],
+		} );
+		spheres.push( contact( octree.sphereIntersect( new Sphere( at( x, y, z ), 0.6 ) ) ) );
+		const min = at( x, y, z );
+		boxes.push( contact( octree.boxIntersect( new Box3( min, min.clone().addScalar( 0.7 ) ) ) ) );
+		capsules.push( contact( octree.capsuleIntersect( new Capsule( at( x, y, z ), at( x, y + 1, z ), 0.35 ) ) ) );
+
+	}
+
+	const coarse = new Octree();
+	coarse.maxLevel = 1;
+	coarse.trianglesPerLeaf = 20;
+	coarse.fromGraphNode( ball );
+	helper.octree = coarse;
+	helper.update();
+
+	return { built, updated: dump( helper ), rays, spheres, boxes, capsules };
+
+} )();
+
+// ViewHelper -----------------------------------------------------------------
+
+scenarios.view = ( () => {
+
+	const context = new Proxy( {}, { get: () => () => {}, set: () => true } );
+	globalThis.OffscreenCanvas = class {
+
+		getContext() {
+
+			return context;
+
+		}
+
+	};
+
+	const camera = new PerspectiveCamera();
+	camera.position.set( 3, 4, 5 );
+	camera.lookAt( 1, 0, 0 );
+	const element = { offsetWidth: 800, offsetHeight: 500, getBoundingClientRect: () => ( { left: 0, top: 0 } ) };
+	const helper = new ViewHelper( camera, element );
+	helper.center.set( 1, 0, 0 );
+
+	const viewports = [];
+	const renderer = {
+		isWebGPURenderer: true,
+		clearDepth() {},
+		getViewport: ( target ) => target.set( 0, 0, 800, 500 ),
+		setViewport: ( ...viewport ) => viewports.push( viewport ),
+		render: ( scene, orthoCamera ) => orthoCamera.updateMatrixWorld(),
+	};
+	const render = () => {
+
+		viewports.length = 0;
+		helper.render( renderer );
+		return viewports[ 0 ];
+
+	};
+
+	const corner = render();
+	const stages = { built: dump( helper ), corner };
+	helper.location.right = 10;
+	helper.location.bottom = 20;
+	stages.inset = render();
+	helper.location.left = 30;
+	helper.location.top = 40;
+	stages.top_left = render();
+	helper.location.left = null;
+	helper.location.top = null;
+
+	const pose = () => [ ...camera.position, ...camera.quaternion.toArray(), helper.animating ? 1 : 0 ];
+	const clicks = [];
+	// Around the widget, whose square starts at ( 662, 352 ).
+	for ( let y = 0; y <= 128; y += 8 ) {
+
+		for ( let x = 0; x <= 128; x += 8 ) {
+
+			camera.position.set( 3, 4, 5 );
+			camera.lookAt( 1, 0, 0 );
+			render();
+			const hit = helper.handleClick( { clientX: 662 + x, clientY: 352 + y } );
+			if ( ! hit ) {
+
+				clicks.push( null );
+				continue;
+
+			}
+
+			if ( helper.handleClick( { clientX: 662 + x, clientY: 352 + y } ) ) throw new Error( 'a click during a turn is taken' );
+			helper.update( 0.05 );
+			const turning = pose();
+			for ( let i = 0; i < 20; i ++ ) helper.update( 0.1 );
+			if ( helper.animating ) throw new Error( 'the turn does not end' );
+			clicks.push( { turning, turned: pose() } );
+
+		}
+
+	}
+
+	return { ...stages, clicks };
 
 } )();
 

@@ -1,7 +1,11 @@
-//! Ports of `three.js/examples/jsm/helpers/`: `LightProbeGridHelper.js`,
-//! `RectAreaLightHelper.js`, and
-//! `LightProbeHelperGPU.js`, which r188 reduced to a stub when it removed
-//! `LightProbe` from the renderers.
+//! Ports of `three.js/examples/jsm/helpers/`, `TextureHelperGPU.js` aside
+//! (see [`texture_helper`](crate::addons::texture_helper)). r188 reduced
+//! `LightProbeHelperGPU.js` to a stub when it removed `LightProbe` from the
+//! renderers.
+//!
+//! They have the shape, and share the divergences, of the core helpers: see
+//! [`crate::helpers`]. `tests/helpers_core.rs` compares those that need no
+//! renderer with three's own.
 
 use std::rc::Rc;
 
@@ -15,6 +19,44 @@ use crate::nodes::node::Type;
 use crate::nodes::tsl::{attribute, float, normal_world, texture_3d, uniform_value, vec4_join};
 use crate::objects::{InstancedBufferAttribute, InstancedMesh, Line, Mesh};
 use crate::utils::warn_once;
+
+mod animation_path_helper;
+mod octree_helper;
+mod rapier_helper;
+mod vertex_normals_helper;
+mod vertex_tangents_helper;
+mod view_helper;
+
+pub use animation_path_helper::{AnimationPathHelper, AnimationPathHelperOptions};
+pub use octree_helper::OctreeHelper;
+pub use rapier_helper::{DebugRenderBuffers, RapierHelper};
+pub use vertex_normals_helper::VertexNormalsHelper;
+pub use vertex_tangents_helper::VertexTangentsHelper;
+pub use view_helper::{ViewHelper, ViewHelperLabelStyle, ViewHelperLocation};
+
+/// Gives the `LineSegments` `node` a new geometry of `vertices`, three floats
+/// each, and `colors`, four each.
+///
+/// The renderer cannot bind an empty vertex buffer, so with no vertices the
+/// geometry has one segment of no length and a draw range that leaves it out,
+/// where three's has empty attributes or none.
+fn set_segments(node: &ObjectRef, mut vertices: Vec<f32>, mut colors: Option<Vec<f32>>) {
+    let mut geometry = BufferGeometry::new();
+    if vertices.is_empty() {
+        vertices = vec![0.0; 6];
+        colors = colors.map(|_| vec![0.0; 8]);
+        geometry.draw_range.count = Some(0);
+    }
+    geometry.set_attribute("position", BufferAttribute::new(vertices, 3));
+    if let Some(colors) = colors {
+        geometry.set_attribute("color", BufferAttribute::new(colors, 4));
+    }
+
+    node.borrow_mut()
+        .line_mut()
+        .expect("three-rs: the helper's node is the LineSegments it was made as")
+        .geometry = Rc::new(geometry);
+}
 
 /// `class LightProbeHelper extends Mesh`. It used to draw a sphere shaded by
 /// a probe's irradiance; since three.js r188 it is an empty, invisible mesh
